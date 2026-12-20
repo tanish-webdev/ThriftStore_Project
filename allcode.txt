@@ -1,0 +1,2870 @@
+﻿=== index.html ===
+
+<!DOCTYPE html>
+<html lang="en" class="is-loading">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover lets the layout use the full notch-safe screen on phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070709">
+  <title>Thrift Uncle â€” Buy â€¢ Wear â€¢ Repeat</title>
+  <meta name="description" content="Thrift Uncle: a 1 of 1 curated archive of rare vintage and heavy streetwear from India. No restocks. Direct WhatsApp checkout.">
+
+  <!-- Fonts: blackletter for brand moments, Syne for loud headlines, Space Grotesk for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       1. PRELOADER  (3D medallion reveal)
+       Structure:  loader > curtains (L/R) + ui > stage > dock > tilt > medal
+         dock  = moves/scales the medal into the header at the end
+         tilt  = pointer-driven 3D tilt
+         medal = intro flip animation + all visual layers
+       ===================================================== -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__curtain loader__curtain--left"></div>
+    <div class="loader__curtain loader__curtain--right"></div>
+
+    <div class="loader__ui">
+      <div class="loader__stage">
+        <div class="dock" id="dock">
+          <div class="tilt" id="tilt">
+            <div class="medal" id="medal">
+              <span class="medal__glow"></span>
+              <!-- Edge layers stacked in Z = coin thickness. Deepest one is the chrome "back" of the coin -->
+              <span class="medal__edge" style="--i:1"></span>
+              <span class="medal__edge" style="--i:2"></span>
+              <span class="medal__edge" style="--i:3"></span>
+              <span class="medal__edge" style="--i:4"></span>
+              <span class="medal__edge" style="--i:5"></span>
+              <span class="medal__edge" style="--i:6"></span>
+              <span class="medal__edge medal__edge--back" style="--i:7"></span>
+              <img class="medal__face" src="logo.png" alt="" draggable="false">
+              <span class="medal__rim"></span>
+              <span class="medal__sheen"><i class="sheen__bar" id="sheenBar"></i><i class="glare" id="glare"></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loader__meter" id="loaderMeter">
+        <div class="loader__percent"><span id="percent">0</span><small>%</small></div>
+        <div class="loader__line"><i id="lineFill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replay Intro: tiny corner button for testing / screen recording -->
+  <button class="replay" id="replay" type="button" aria-label="Replay intro">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+    </svg>
+  </button>
+
+  <!-- =====================================================
+       2. NAVBAR  (sticky, glass)
+       ===================================================== -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="Thrift Uncle home">
+      <img class="brand__logo" id="brandLogo" src="logo.png" alt="" width="36" height="36">
+      <span class="brand__name" data-reveal>Thrift Uncle</span>
+    </a>
+
+    <!-- Cart: badge is updated from script.js; click opens the slide-out Bag drawer (#bag) -->
+    <button class="cart" id="cartBtn" type="button" aria-label="Open cart, 0 items" aria-haspopup="dialog" data-reveal>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/>
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
+      </svg>
+      <span class="cart__badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <!-- =====================================================
+       3. HERO
+       ===================================================== -->
+  <section class="hero" id="top">
+    <div class="hero__spot" aria-hidden="true"></div>
+    <img class="hero__sigil" src="logo.png" alt="" aria-hidden="true" draggable="false">
+
+    <div class="hero__inner">
+      <p class="badge" data-reveal><i class="star"></i>1 OF 1 CURATED ARCHIVE â€¢ INDIA</p>
+
+      <h1 class="hero__title">
+        <span class="line line--chrome" data-reveal><span class="w">RARE</span> <span class="w">STREETWEAR.</span></span>
+        <span class="line line--outline" data-reveal><span class="w">ZERO</span> <span class="w">RESTOCKS.</span></span>
+      </h1>
+
+      <p class="hero__sub" data-reveal>Handpicked vintage &amp; heavy streetwear pieces. Buy â€¢ Wear â€¢ Repeat.</p>
+
+      <div class="hero__actions" data-reveal>
+        <a class="btn" href="#archive"><span class="btn__label">EXPLORE THE DROP</span></a>
+        <a class="scroll-cue" href="#archive">SCROLL TO ARCHIVE <span aria-hidden="true">â†“</span></a>
+      </div>
+    </div>
+
+    <!-- Marquee ticker (pure CSS, transform-only) -->
+    <div class="ticker" aria-label="1 of 1 pieces, direct WhatsApp checkout, no restocks, Thrift Uncle archive" data-reveal>
+      <div class="ticker__track" aria-hidden="true">
+        <div class="ticker__group">
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+        </div>
+        <div class="ticker__group">
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       4. ARCHIVE  (header + filters + product grid)
+       - #productGrid is filled by Shop.render() in script.js
+         (catalogue = Shop.products, overridden by the Admin panel via localStorage)
+       ===================================================== -->
+  <main class="archive" id="archive">
+    <header class="archive__head">
+      <h2 class="archive__title"><span class="chrome-text">THE DROP</span> <span class="archive__slash">//</span> <span class="chrome-text">ARCHIVE</span></h2>
+      <div class="archive__sub">
+        <p class="archive__tag">Once it's gone, it's gone.</p>
+        <p class="archive__count" aria-live="polite"><b id="archiveCount">00</b> PIECES</p>
+      </div>
+    </header>
+
+    <!-- Sticky, horizontally scrollable category pills -->
+    <nav class="filters" id="filters" aria-label="Filter the archive">
+      <div class="filters__scroll">
+        <button class="pill is-active" type="button" data-filter="all" aria-pressed="true"><span>ALL</span></button>
+        <button class="pill" type="button" data-filter="jackets" aria-pressed="false"><span>JACKETS</span></button>
+        <button class="pill" type="button" data-filter="tees" aria-pressed="false"><span>TEES</span></button>
+        <button class="pill" type="button" data-filter="hoodies" aria-pressed="false"><span>HOODIES</span></button>
+        <button class="pill" type="button" data-filter="bottoms" aria-pressed="false"><span>BOTTOMS</span></button>
+      </div>
+    </nav>
+
+    <div class="grid" id="productGrid"></div>
+    <p class="grid__empty" id="gridEmpty" hidden>Nothing in this section right now.<br>The next drop is coming.</p>
+  </main>
+
+  <!-- =====================================================
+       5. FOOTER  ("Crafted by ByteKid" doubles as the hidden Admin trigger)
+       ===================================================== -->
+  <footer class="foot">
+    <p class="foot__brand">THRIFT UNCLE Â© 2026 â€¢ BUY â€¢ WEAR â€¢ REPEAT</p>
+    <button class="foot__credit" id="adminTrigger" type="button">Crafted by ByteKid</button>
+  </footer>
+
+  <!-- =====================================================
+       6. QUICK-VIEW  (bottom sheet on phones, centred modal on desktop)
+       Gallery = native CSS scroll-snap (swipe) + thumbs + arrows. Filled by QuickView in script.js
+       ===================================================== -->
+  <div class="layer layer--sheet" id="quickView" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <section class="panel panel--sheet qv" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button class="x" type="button" data-close aria-label="Close quick view">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="qv__scroll">
+        <div class="qv__media">
+          <div class="gallery">
+            <div class="gallery__track" id="qvTrack" tabindex="0" aria-label="Product photos. Swipe or use arrow keys to browse."></div>
+            <span class="tag tag--status" id="qvStatus"></span>
+            <span class="tag tag--count" id="qvCount"></span>
+            <button class="gallery__nav gallery__nav--prev" id="qvPrev" type="button" aria-label="Previous photo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="gallery__nav gallery__nav--next" id="qvNext" type="button" aria-label="Next photo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="gallery__dots" id="qvDots" aria-hidden="true"></div>
+          </div>
+          <div class="thumbs" id="qvThumbs"></div>
+        </div>
+
+        <div class="qv__info">
+          <p class="qv__eyebrow" id="qvEyebrow"></p>
+          <h2 class="qv__title" id="qvTitle"></h2>
+          <dl class="specs">
+            <div><dt>SIZE</dt><dd id="qvSize"></dd></div>
+            <div><dt>CONDITION</dt><dd id="qvCond"></dd></div>
+            <div><dt>TYPE</dt><dd id="qvCat"></dd></div>
+          </dl>
+          <div class="fit">
+            <h3 class="fit__label">FIT &amp; MEASUREMENTS</h3>
+            <p id="qvFit"></p>
+          </div>
+          <p class="qv__note">1 of 1. Once it's gone, it's gone. Checkout is direct on WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="qv__cta">
+        <div class="qv__price" id="qvPrice"></div>
+        <div class="qv__btns">
+          <button class="abtn abtn--lg abtn--solid" id="qvAdd" type="button"><span class="abtn__label">ADD TO BAG +</span></button>
+          <button class="abtn abtn--lg" id="qvBag" type="button" hidden><span class="abtn__label">VIEW BAG</span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================
+       7. YOUR BAG  (slide-out drawer + WhatsApp checkout)
+       ===================================================== -->
+  <div class="layer layer--right" id="bag" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <aside class="panel panel--right bag is-empty" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="bagTitle">YOUR BAG <small><b id="bagCount">0</b> PIECES</small></h2>
+        <button class="x" type="button" data-close aria-label="Close bag">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="bag__scroll">
+        <div class="bag__empty">
+          <p class="bag__empty-title">Your bag is empty.</p>
+          <p>Every piece here is 1 of 1. Grab it before someone else does.</p>
+          <button class="abtn abtn--lg" type="button" data-close><span class="abtn__label">BROWSE THE DROP</span></button>
+        </div>
+
+        <ul class="bag__list" id="bagList"></ul>
+
+        <form class="bag__form" id="bagForm" novalidate autocomplete="on">
+          <h3 class="bag__sub">DELIVERY DETAILS</h3>
+          <label class="field">
+            <span class="field__label">FULL NAME</span>
+            <input class="input" id="bagName" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="60" required>
+          </label>
+          <label class="field">
+            <span class="field__label">DELIVERY CITY / PINCODE</span>
+            <input class="input" id="bagCity" name="city" type="text" autocomplete="off" placeholder="e.g. Bareilly / 243001" maxlength="60" required>
+          </label>
+          <label class="field">
+            <span class="field__label">INSTAGRAM HANDLE <i>(OPTIONAL)</i></span>
+            <input class="input" id="bagIg" name="ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="40">
+          </label>
+        </form>
+      </div>
+
+      <footer class="bag__foot">
+        <div class="bag__total">
+          <span>SUBTOTAL</span>
+          <b id="bagTotal">â‚¹0</b>
+        </div>
+        <p class="bag__err" id="bagErr" role="alert"></p>
+        <button class="btn btn--block" id="bagOrder" type="button"><span class="btn__label">ORDER ON WHATSAPP â†—</span></button>
+        <div class="bag__sec">
+          <button class="abtn abtn--lg" id="bagCopy" type="button"><span class="abtn__label">COPY ORDER SUMMARY</span></button>
+          <button class="linkbtn" id="bagClear" type="button">Clear bag</button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- =====================================================
+       8. ADMIN  (PIN-gated no-code inventory manager)
+       Trigger: footer credit or Ctrl + Shift + A.  PIN lives in CONFIG.adminPin (script.js)
+       ===================================================== -->
+  <div class="layer layer--right layer--admin" id="admin" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <aside class="panel panel--right panel--wide" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="adminTitle">THRIFT UNCLE <small>ADMIN</small></h2>
+        <div class="panel__tools">
+          <button class="linkbtn" id="adminLock" type="button" hidden>Lock</button>
+          <button class="x" type="button" data-close aria-label="Close admin">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PIN gate -->
+      <form class="gate" id="adminGate" autocomplete="off" novalidate>
+        <p class="gate__title">Store owner access</p>
+        <p class="gate__hint">Enter your PIN to manage the drop.</p>
+        <input class="input gate__input" id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="Admin PIN" data-autofocus>
+        <p class="gate__err" id="gateErr" role="alert"></p>
+        <button class="btn btn--block" type="submit"><span class="btn__label">UNLOCK</span></button>
+      </form>
+
+      <!-- Console (shown after unlock) -->
+      <div class="console" id="adminConsole" hidden>
+        <div class="tabs" role="tablist" aria-label="Admin sections">
+          <button class="tab is-active" type="button" role="tab" id="tabBtnAdd"   data-tab="add"   aria-selected="true"  aria-controls="tabAdd" data-autofocus>ADD ITEM</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnStock" data-tab="stock" aria-selected="false" aria-controls="tabStock">INVENTORY</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnData"  data-tab="data"  aria-selected="false" aria-controls="tabData">DATA</button>
+        </div>
+
+        <div class="console__body">
+          <!-- TAB: Add item -->
+          <section id="tabAdd" role="tabpanel" aria-labelledby="tabBtnAdd">
+            <form class="aform" id="addForm" novalidate>
+              <label class="field">
+                <span class="field__label">TITLE</span>
+                <input class="input" id="afTitle" type="text" maxlength="70" placeholder="e.g. Vintage Carhartt Work Jacket" required>
+              </label>
+              <div class="row2">
+                <label class="field">
+                  <span class="field__label">CATEGORY</span>
+                  <select class="input" id="afCat">
+                    <option value="jackets">Jackets</option>
+                    <option value="tees">Tees</option>
+                    <option value="hoodies">Hoodies</option>
+                    <option value="bottoms">Bottoms</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field__label">PRICE (â‚¹)</span>
+                  <input class="input" id="afPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="2499" required>
+                </label>
+              </div>
+              <div class="row2">
+                <label class="field">
+                  <span class="field__label">SIZE</span>
+                  <input class="input" id="afSize" type="text" list="sizeList" maxlength="10" placeholder="L" required>
+                  <datalist id="sizeList"><option value="XS"><option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL"><option value="28"><option value="30"><option value="32"><option value="34"><option value="36"></datalist>
+                </label>
+                <label class="field">
+                  <span class="field__label">CONDITION</span>
+                  <input class="input" id="afCond" type="text" maxlength="12" placeholder="9/10" required>
+                </label>
+              </div>
+              <label class="field">
+                <span class="field__label">FIT / MEASUREMENTS <i>(OPTIONAL)</i></span>
+                <textarea class="input" id="afFit" rows="3" maxlength="220" placeholder="e.g. Boxy fit. Pit-to-pit 23&quot;, length 28&quot;."></textarea>
+              </label>
+
+              <div class="field">
+                <span class="field__label">PHOTOS <i>(FIRST ONE IS THE COVER, MAX 6)</i></span>
+                <label class="drop" for="afFiles">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>
+                  <span>Tap to upload from gallery / camera</span>
+                  <small id="afBusy" role="status"></small>
+                </label>
+                <input class="sr-only" id="afFiles" type="file" accept="image/*" multiple>
+                <ul class="pphotos" id="afPrev"></ul>
+              </div>
+
+              <label class="field">
+                <span class="field__label">OR PASTE IMAGE URLS / PATHS <i>(ONE PER LINE)</i></span>
+                <textarea class="input" id="afUrls" rows="3" spellcheck="false" placeholder="images/jacket-front.jpg&#10;images/jacket-back.jpg"></textarea>
+              </label>
+
+              <p class="aform__msg" id="addMsg" role="status"></p>
+              <button class="btn btn--block" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
+            </form>
+          </section>
+
+          <!-- TAB: Manage inventory -->
+          <section id="tabStock" role="tabpanel" aria-labelledby="tabBtnStock" hidden>
+            <p class="stock__sum" id="stockSum"></p>
+            <ul class="stock" id="stockList"></ul>
+          </section>
+
+          <!-- TAB: Data / export -->
+          <section id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
+            <div class="stats" id="dataStats"></div>
+            <div class="meter" aria-hidden="true"><i id="dataMeter"></i></div>
+            <p class="data__note" id="dataMeterNote"></p>
+
+            <div class="data__btns">
+              <button class="abtn abtn--lg abtn--solid" id="dlJson" type="button"><span class="abtn__label">DOWNLOAD products.json</span></button>
+              <button class="abtn abtn--lg" id="copyJs" type="button"><span class="abtn__label">COPY JS SNIPPET</span></button>
+              <button class="abtn abtn--lg" id="dlPhotos" type="button"><span class="abtn__label">DOWNLOAD UPLOADED PHOTOS</span></button>
+              <button class="abtn abtn--lg abtn--danger" id="resetData" type="button"><span class="abtn__label">RESET TO DEFAULT CATALOGUE</span></button>
+            </div>
+
+            <label class="field">
+              <span class="field__label">JS SNIPPET PREVIEW</span>
+              <textarea class="input input--code" id="snippetBox" rows="9" readonly spellcheck="false"></textarea>
+            </label>
+
+            <div class="howto">
+              <h3 class="fit__label">MAKING CHANGES PERMANENT</h3>
+              <p>Admin edits are saved in <b>this browser only</b>. Visitors on other phones see the catalogue that is written in <code>script.js</code>.</p>
+              <ol>
+                <li>Tap <b>Copy JS snippet</b> and replace the whole <code>products: [ â€¦ ],</code> block inside <code>Shop</code> in <code>script.js</code>.</li>
+                <li>Tap <b>Download uploaded photos</b> and drop those files into an <code>images/</code> folder next to <code>index.html</code>.</li>
+                <li>Redeploy, then tap <b>Reset to default catalogue</b> here so this browser reads the new file.</li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast (polite live region) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- GSAP core from CDN (pinned version). If it fails to load, script.js skips the intro gracefully -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+=== style.css ===
+
+/* ==========================================================
+   THRIFT UNCLE â€” style.css  (Milestone 1 + 2 + 3)
+   Sections:  0 Tokens Â· 1 Base Â· 2 Preloader Â· 3 Navbar Â· 4 Hero Â· 5 Archive / filters / product grid (M2)
+              Â· 7 Layers (shared overlay system) Â· 8 Quick-view Â· 9 Bag drawer Â· 10 Admin Â· 11 Footer + toast (M3) Â· 6 Motion prefs
+   Performance rule: only transform + opacity are ever animated.
+   Performance rule: only transform + opacity are ever animated.
+   ========================================================== */
+
+/* ---------- 0. TOKENS ---------- */
+:root {
+  --obsidian: #070709;
+  --obsidian-2: #0d0d11;
+  --silver: #E2E2E8;
+  --silver-dim: #9b9ba8;
+  --steel: #5b5b67;
+  --line: rgba(226, 226, 232, .14);
+
+  --chrome: linear-gradient(135deg, #f7f7fb 0%, #8e8e9a 26%, #e9e9ef 46%, #6c6c78 68%, #dcdce3 100%);
+
+  --font-gothic: 'UnifrakturMaguntia', 'Times New Roman', serif;
+  --font-display: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --nav-h: 60px;
+  --pad: clamp(18px, 5vw, 48px);
+  --ease-lux: cubic-bezier(.22, 1, .36, 1);
+  color-scheme: dark;                       /* native inputs / scrollbars match the theme */
+}
+
+/* ---------- 1. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* M3 FIX â€” NEVER a horizontal page scrollbar.
+   `clip` (unlike `hidden`) does not create a scroll container, so position: sticky on the nav + filter bar
+   keeps working. Browsers without `clip` fall back to `hidden` on <html> only (propagates to the viewport). */
+html {
+  scroll-behavior: smooth; -webkit-text-size-adjust: 100%;
+  background: var(--obsidian);
+  overflow-x: hidden;
+  max-width: 100%;
+}
+@supports (overflow: clip) {
+  html { overflow-x: clip; }
+}
+html.is-loading { overflow: hidden; }          /* lock scroll while intro plays */
+html.is-locked  { overflow: hidden; }          /* lock scroll while a drawer / modal is open (M3) */
+html.is-locked .replay { opacity: 0; pointer-events: none; }   /* tuck the Replay-intro corner button away behind overlays */
+[hidden] { display: none !important; }         /* so `hidden` always wins over display: flex / grid rules */
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #121218 0%, rgba(18,18,24,0) 60%),
+    var(--obsidian);
+  color: var(--silver);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  position: relative;                 /* M3: makes <body> the containing block for absolutely-positioned strays, so the clip below catches them too */
+  overflow-x: hidden;
+  max-width: 100%;
+}
+@supports (overflow: clip) {
+  body { overflow-x: clip; }
+}
+
+/* Distressed grain: one tiny tiled SVG, static (rasterised once, never repainted) */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img { display: block; max-width: 100%; -webkit-user-drag: none; user-select: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+:focus-visible { outline: 2px solid var(--silver); outline-offset: 3px; }
+
+/* Tiny 4-point star used in badges + ticker (CSS shape = no font dependency) */
+.star {
+  display: inline-block;
+  width: .9em; height: .9em;
+  background: var(--silver);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  flex: none;
+}
+
+/* Hide content until the intro reveals it (prevents a flash before JS runs) */
+html.is-loading [data-reveal] { opacity: 0; }
+html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
+
+/* ---------- 2. PRELOADER ---------- */
+.loader {
+  position: fixed; inset: 0;
+  z-index: 9000;
+  height: 100vh; height: 100dvh;
+  display: grid; place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.loader[hidden] { display: none; }
+
+/* Two curtain halves that part at the end */
+.loader__curtain {
+  position: absolute; top: 0; bottom: 0;
+  width: 50.2%;                                   /* tiny overlap hides a seam */
+  background:
+    radial-gradient(90% 60% at 50% 50%, #14141a 0%, var(--obsidian) 70%);
+  will-change: transform;
+}
+.loader__curtain--left  { left: 0;  border-right: 1px solid rgba(226,226,232,.18); }
+.loader__curtain--right { right: 0; border-left: 1px solid rgba(226,226,232,.18); }
+
+.loader__ui {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(28px, 6dvh, 56px);
+}
+
+/* Perspective lives on the stage so child rotations look truly 3D */
+.loader__stage { perspective: 1100px; }
+
+.dock { width: min(66vw, 42dvh, 320px); will-change: transform; }
+.tilt { transform-style: preserve-3d; will-change: transform; }
+
+.medal {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+/* Soft silver glow behind the coin */
+.medal__glow {
+  position: absolute; inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226,226,232,.20) 0%, rgba(226,226,232,.06) 40%, transparent 68%);
+  transform: translateZ(-30px);
+  pointer-events: none;
+}
+
+/* Coin thickness: stacked discs pushed back in Z, each slightly darker steel */
+.medal__edge {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: hsl(240 4% calc(14% + var(--i) * 3%));
+  box-shadow: inset 0 0 0 1px hsl(240 5% calc(30% + var(--i) * 4%));
+  transform: translateZ(calc(var(--i) * -1.6px));
+}
+/* Back face of the coin (seen mid-flip): brushed chrome */
+.medal__edge--back {
+  background:
+    repeating-linear-gradient(100deg, rgba(255,255,255,.07) 0 2px, rgba(0,0,0,.08) 2px 4px),
+    var(--chrome);
+}
+
+.medal__face {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #101014;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Chrome rim ring: conic gradient masked into a ring (sits just outside the face) */
+.medal__rim {
+  position: absolute; inset: -3.6%;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #f6f6fa, #6a6a76, #e4e4ea, #4a4a54, #fafafe, #7c7c88, #e0e0e7, #5a5a66, #f6f6fa);
+  -webkit-mask: radial-gradient(closest-side, transparent 92.6%, #000 93.4%);
+          mask: radial-gradient(closest-side, transparent 92.6%, #000 93.4%);
+  transform: translateZ(2px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 0 22px rgba(226,226,232,.22);
+}
+
+/* Sheen + glare, clipped to the circle */
+.medal__sheen {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateZ(3px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sheen__bar {
+  position: absolute; top: -10%; bottom: -10%; left: 0;
+  width: 55%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.12) 38%, rgba(255,255,255,.62) 50%, rgba(255,255,255,.12) 62%, transparent 80%);
+  will-change: transform;           /* position + skew are set by GSAP in script.js */
+}
+.glare {
+  position: absolute; inset: -25%;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 28%, transparent 55%);
+  opacity: .9;
+  will-change: transform;
+}
+
+/* Progress meter */
+.loader__meter {
+  width: min(62vw, 260px);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.loader__percent {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .28em;
+  color: var(--silver);
+  font-variant-numeric: tabular-nums;
+  padding-left: .28em;                              /* optically re-centre tracked text */
+}
+.loader__percent small { font-size: .7em; opacity: .6; margin-left: 2px; }
+.loader__line { width: 100%; height: 1px; background: var(--line); overflow: hidden; }
+.loader__line i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, transparent, var(--silver) 40%, #fff);
+  transform: scale3d(0, 1, 1);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* Replay button (corner) â€” sits above the loader so you can restart mid-intro */
+.replay {
+  position: fixed; z-index: 9500;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(7,7,9,.7);
+  color: var(--silver-dim);
+  opacity: .6;
+  transition: opacity .25s, color .25s, transform .25s var(--ease-lux);
+}
+.replay:hover, .replay:focus-visible { opacity: 1; color: var(--silver); transform: rotate(-90deg); }
+
+/* ---------- 3. NAVBAR ---------- */
+.nav {
+  position: sticky; top: 0;
+  z-index: 100;
+  height: var(--nav-h);
+  padding: 0 var(--pad);
+  padding-top: env(safe-area-inset-top);
+  box-sizing: content-box;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(7, 7, 9, .72);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);      /* kept small: blur radius is the GPU cost */
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand__logo {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px rgba(226,226,232,.7), 0 0 14px rgba(226,226,232,.18);
+}
+.brand__name {
+  font-family: var(--font-gothic);
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: .01em;
+  color: var(--silver);
+}
+
+.cart {
+  position: relative;
+  width: 44px; height: 44px;                        /* 44px = comfortable tap target */
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--silver);
+  transition: background .25s;
+}
+.cart:hover { background: rgba(226,226,232,.08); }
+.cart__badge {
+  position: absolute; top: 4px; right: 2px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: var(--silver);
+  color: var(--obsidian);
+  font-size: 11px; font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- 4. HERO ---------- */
+.hero {
+  position: relative;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  contain: paint;                                   /* M3: hard clip, nothing inside can widen the page */
+  max-width: 100%;
+  z-index: 2;
+}
+
+/* Static ambient spotlight (no animation = free) */
+/* M3: same look as before, but painted INSIDE the hero box (inset: 0) instead of a 150vmax element
+   that stuck out past the viewport on phones. Radius 75vmax = the old closest-side radius. */
+.hero__spot {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle 75vmax at 50% 38%, rgba(226,226,232,.13) 0%, rgba(226,226,232,.045) 35%, transparent 70%);
+  pointer-events: none;
+}
+/* Faint brand sigil watermark behind the copy */
+.hero__sigil {
+  position: absolute; left: 50%; top: 40%;
+  width: min(120%, 760px);                            /* % of the (clipped) hero, not vw */
+  max-width: none;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: .09;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 100%);
+          mask: radial-gradient(closest-side, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.hero__inner {
+  position: relative; z-index: 2;
+  flex: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(18px, 3.2dvh, 28px);
+  padding: 28px var(--pad) 24px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.badge {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(226,226,232,.04);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  color: var(--silver);
+}
+.badge .star { width: 10px; height: 10px; }
+
+.hero__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.55rem, 6.7vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: -.015em;
+  padding-inline: .04em;
+}
+.line { display: block; }
+.w { display: block; }                               /* mobile: one word per line = huge type */
+.line--chrome .w {
+  padding-inline: .04em;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.line--outline .w {
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--silver);
+}
+
+.hero__sub {
+  max-width: 34ch;
+  font-size: clamp(1rem, 3.9vw, 1.2rem);
+  color: var(--silver-dim);
+}
+
+.hero__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+
+/* Primary CTA with metallic shimmer sweep on hover / tap */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 54px;
+  padding: 0 34px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--chrome);
+  color: var(--obsidian);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: .9rem;
+  letter-spacing: .14em;
+  transition: transform .3s var(--ease-lux);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn::after {                                         /* the shimmer: translate-only */
+  content: "";
+  position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255,255,255,.85) 50%, transparent 85%);
+  transform: translate3d(-130%, 0, 0) skewX(-18deg);
+  transition: transform .75s var(--ease-lux);
+  will-change: transform;
+}
+.btn:hover::after, .btn:focus-visible::after, .btn:active::after { transform: translate3d(320%, 0, 0) skewX(-18deg); }
+.btn:active { transform: scale3d(.97, .97, 1); }
+.btn__label { position: relative; z-index: 1; }
+
+.scroll-cue {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  color: var(--silver-dim);
+  transition: color .25s;
+}
+.scroll-cue:hover { color: var(--silver); }
+
+/* Ticker marquee: two identical groups, track slides -50% then loops seamlessly */
+.ticker {
+  position: relative; z-index: 2;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(7,7,9,.8);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ticker__track {
+  display: flex; width: max-content;
+  animation: ticker 32s linear infinite;
+  will-change: transform;
+}
+.ticker__group {
+  display: flex; align-items: center; gap: 22px;
+  padding: 14px 11px;
+  flex: none;
+  font-size: 12px; font-weight: 500;
+  letter-spacing: .22em;
+  white-space: nowrap;
+  color: var(--silver-dim);
+}
+.ticker__group .star { width: 10px; height: 10px; background: var(--silver); }
+@keyframes ticker { to { transform: translate3d(-50%, 0, 0); } }
+
+/* ---------- 5. ARCHIVE Â· FILTERS Â· PRODUCT GRID  (Milestone 2) ---------- */
+.archive {
+  position: relative; z-index: 2;
+  min-height: 70vh;
+  padding-bottom: 96px;
+  border-top: 1px solid var(--line);
+}
+
+/* Shared chrome text treatment */
+.chrome-text {
+  padding-inline: .04em;
+  background: var(--chrome);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* Header block: every child shares the same centred max-width column */
+.archive__head,
+.filters__scroll,
+.grid {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.archive__head { padding-top: 64px; padding-bottom: 22px; }
+.archive__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 5.8vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: -.01em;
+}
+.archive__slash { color: var(--steel); -webkit-text-fill-color: var(--steel); }
+.archive__sub {
+  margin-top: 10px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+}
+.archive__tag { font-family: var(--font-gothic); font-size: 1.25rem; color: var(--silver-dim); line-height: 1.2; }
+.archive__count {
+  flex: none;
+  font-size: 11.5px; font-weight: 500; letter-spacing: .18em;
+  color: var(--silver-dim);
+  font-variant-numeric: tabular-nums;
+}
+.archive__count b { color: var(--silver); font-weight: 600; }
+
+/* Filter bar: sticky under the navbar (CSS only, no scroll listeners, no blur) */
+.filters {
+  position: sticky;
+  top: calc(var(--nav-h) + env(safe-area-inset-top));
+  z-index: 50;
+  background: rgba(7, 7, 9, .95);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  max-width: 100%;
+  overflow: hidden;
+}
+.filters__scroll {
+  position: relative;
+  display: flex; gap: 8px;
+  padding-block: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  -ms-overflow-style: none;
+}
+.filters__scroll::-webkit-scrollbar { display: none; }
+
+.pill {
+  position: relative; flex: none;
+  min-height: 40px; padding: 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11.5px; font-weight: 500; letter-spacing: .16em;
+  color: var(--silver-dim);
+  transition: transform .25s var(--ease-lux), border-color .25s;
+}
+.pill::before {                                      /* chrome fill fades in via opacity only */
+  content: ""; position: absolute; inset: 0;
+  background: var(--chrome);
+  opacity: 0;
+  transition: opacity .3s var(--ease-lux);
+}
+.pill span { position: relative; z-index: 1; }
+.pill:hover { border-color: rgba(226,226,232,.4); color: var(--silver); }
+.pill:active { transform: scale3d(.95, .95, 1); }
+.pill.is-active { color: var(--obsidian); border-color: transparent; font-weight: 600; }
+.pill.is-active::before { opacity: 1; }
+
+/* Grid: 2 cols on phones (Grailed / StockX feel), 3â€“4 on larger screens */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 20px;
+  align-items: start;
+}
+
+/* Card â€” starts hidden; IntersectionObserver adds .is-visible once */
+.card {
+  display: flex; flex-direction: column;
+  min-width: 0;
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity .7s var(--ease-lux) var(--d, 0s), transform .7s var(--ease-lux) var(--d, 0s);
+}
+.card[hidden] { display: none; }
+.card.is-visible { opacity: 1; transform: none; }
+
+.card__media {
+  position: relative;
+  display: block; width: 100%; padding: 0;          /* M3: it's a <button> now (opens Quick-View) */
+  text-align: left; cursor: pointer;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--obsidian-2);
+  isolation: isolate;
+}
+
+/* Placeholder: always painted behind the photo, so a failed image never shows a broken icon */
+.card__ph {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center; gap: 10px;
+  background: radial-gradient(90% 70% at 50% 40%, #1a1a21 0%, var(--obsidian-2) 70%);
+}
+.card__ph img { width: 46%; border-radius: 50%; opacity: .16; }
+.card__ph span { font-size: 10px; letter-spacing: .26em; color: var(--steel); }
+
+.card__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .6s var(--ease-lux), transform .9s var(--ease-lux);
+  will-change: transform;
+}
+.card__img.is-loaded { opacity: 1; }
+.card__media::after {                                /* soft bottom vignette for depth */
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(180deg, rgba(7,7,9,.25) 0%, transparent 28%, transparent 70%, rgba(7,7,9,.45) 100%);
+  pointer-events: none;
+}
+/* Zoom: hover on desktop, press on touch */
+@media (hover: hover) { .card:not(.is-sold):hover .card__img { transform: scale3d(1.06, 1.06, 1); } }
+.card__media:active .card__img { transform: scale3d(1.04, 1.04, 1); }
+
+/* Tags */
+.tag {
+  position: absolute; top: 10px; z-index: 2;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px; font-weight: 600; letter-spacing: .14em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tag--status { left: 10px; }
+.tag--one  { background: var(--chrome); color: var(--obsidian); box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+.tag--sold { background: rgba(52, 28, 33, .92); color: #c7a4aa; box-shadow: 0 0 0 1px rgba(168, 92, 106, .45); }
+.tag--size {
+  right: 10px;
+  background: rgba(7, 7, 9, .78);
+  color: var(--silver);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Sold-out: dim + desaturate the photo (static filter, never animated) */
+.card.is-sold .card__img.is-loaded { opacity: .38; filter: grayscale(1); }
+.card.is-sold .card__title { color: var(--silver-dim); }
+.card.is-sold .card__price { color: var(--steel); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.card__body { padding: 12px 2px 0; display: flex; flex-direction: column; gap: 8px; }
+.card__title { font-size: .86rem; font-weight: 500; line-height: 1.3; color: var(--silver); min-height: 2.6em; }
+.card__titlebtn {                                    /* M3: title opens Quick-View too */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  width: 100%; text-align: left; font: inherit; color: inherit; line-height: inherit;
+}
+@media (hover: hover) { .card__titlebtn:hover { text-decoration: underline; text-decoration-color: var(--steel); text-underline-offset: 3px; } }
+.card__row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card__price { font-family: var(--font-display); font-weight: 700; font-size: 1.02rem; letter-spacing: .01em; }
+.card__cond { font-size: 10.5px; letter-spacing: .12em; color: var(--silver-dim); white-space: nowrap; }
+
+/* Add-to-bag button (opacity-fade fill, transform pulse on click via WAAPI) */
+.abtn {
+  position: relative;
+  width: 100%; min-height: 44px; margin-top: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(226,226,232,.38);
+  border-radius: 2px;
+  font-family: var(--font-display); font-weight: 800; font-size: .72rem; letter-spacing: .14em;
+  color: var(--silver);
+  transition: transform .25s var(--ease-lux), border-color .25s;
+}
+.abtn::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--chrome);
+  opacity: 0;
+  transition: opacity .3s var(--ease-lux);
+}
+.abtn__label { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .abtn:not(:disabled):hover { color: var(--obsidian); border-color: transparent; }
+  .abtn:not(:disabled):hover::before { opacity: 1; }
+}
+.abtn:not(:disabled):active { transform: scale3d(.96, .96, 1); }
+.abtn.is-added { color: var(--obsidian); border-color: transparent; }
+.abtn.is-added::before { opacity: 1; }
+.abtn:disabled {
+  cursor: not-allowed;
+  color: var(--steel);
+  border-color: var(--line);
+  border-style: dashed;
+}
+
+@media (min-width: 560px) { .grid { gap: 16px; } }
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .archive__head { padding-top: 88px; padding-bottom: 28px; }
+  .card__title { font-size: .92rem; }
+}
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; } }
+
+/* ---------- Larger screens ---------- */
+@media (min-width: 768px) {
+  :root { --nav-h: 68px; }
+  .w { display: inline; }                              /* two lines on tablet/desktop */
+  .hero__title { font-size: clamp(2.3rem, 3.9vw, 3.5rem); }
+  .hero__actions { flex-direction: row; align-items: center; gap: 28px; }
+  .brand__name { font-size: 1.9rem; }
+  .replay { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px); }
+}
+
+/* ---------- 6. MOTION PREFERENCES ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ticker__track { animation-duration: 90s; }
+  .btn::after { transition: none; }
+  .card { transform: none; transition: opacity .3s linear var(--d, 0s); }
+  .card__img, .pill, .abtn { transition: none; }
+  .layer, .layer__scrim, .panel, .toast, .tab::after { transition: none !important; }
+}
+
+/* ==========================================================
+   M3 Â· 7. LAYERS â€” one shared overlay system (quick-view, bag, admin)
+   Closed layers are visibility:hidden (out of tab order + no hit-testing);
+   panels slide with transform, scrims fade with opacity. No blur anywhere.
+   ========================================================== */
+.layer {
+  position: fixed; inset: 0;
+  z-index: 1000;
+  overflow: hidden;                                  /* off-screen panels can never create page scroll */
+  visibility: hidden; pointer-events: none;
+  transition: visibility 0s linear .5s;              /* stay visible while the close animation plays */
+  overscroll-behavior: contain;
+}
+.layer.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.layer--admin { z-index: 1100; }
+
+.layer__scrim {
+  position: absolute; inset: 0;
+  background: rgba(3, 3, 5, .78);
+  opacity: 0;
+  transition: opacity .4s var(--ease-lux);
+}
+.layer.is-open .layer__scrim { opacity: 1; }
+
+.panel {
+  position: absolute;
+  display: flex; flex-direction: column;
+  background: #0a0a0e;
+  border: 1px solid var(--line);
+  color: var(--silver);
+  will-change: transform;
+  transition: transform .5s var(--ease-lux), opacity .35s var(--ease-lux);
+  scrollbar-width: thin; scrollbar-color: #2a2a33 transparent;
+}
+
+/* Right-hand drawer */
+.panel--right {
+  top: 0; right: 0; bottom: 0;
+  width: min(100%, 440px);
+  border-width: 0 0 0 1px;
+  transform: translate3d(100%, 0, 0);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.panel--wide { width: min(100%, 540px); }
+.layer.is-open .panel--right { transform: none; }
+
+/* Bottom sheet on phones (becomes a centred modal â‰¥ 820px, see Quick-view) */
+.panel--sheet {
+  left: 0; right: 0; bottom: 0;
+  max-height: 92vh; max-height: 92dvh;
+  border-width: 1px 0 0;
+  border-radius: 10px 10px 0 0;
+  transform: translate3d(0, 100%, 0);
+}
+.layer.is-open .panel--sheet { transform: none; }
+
+/* Shared bits */
+.panel__head {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) var(--pad) 14px;
+  border-bottom: 1px solid var(--line);
+}
+.panel__title {
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.05rem; letter-spacing: .12em;
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+}
+.panel__title small { font-family: var(--font-ui); font-weight: 500; font-size: 11px; letter-spacing: .18em; color: var(--silver-dim); }
+.panel__title small b { color: var(--silver); font-weight: 600; }
+.panel__tools { display: flex; align-items: center; gap: 8px; }
+
+.x {                                                 /* close button */
+  flex: none; width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--silver);
+  transition: background .25s, transform .25s var(--ease-lux);
+}
+.x:hover { background: rgba(226,226,232,.1); }
+.x:active { transform: scale3d(.92, .92, 1); }
+
+.linkbtn {
+  min-height: 44px; padding: 0 6px;
+  font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--silver-dim);
+  text-decoration: underline; text-decoration-color: var(--steel); text-underline-offset: 4px;
+  transition: color .25s;
+}
+.linkbtn:hover { color: var(--silver); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Extra button variants (build on .btn / .abtn from M1/M2) */
+.btn--block { width: 100%; }
+.abtn--lg { min-height: 50px; font-size: .78rem; margin-top: 0; }
+.abtn--solid { color: var(--obsidian); border-color: transparent; }
+.abtn--solid::before { opacity: 1; }
+.abtn--solid.is-added { color: var(--silver); border-color: rgba(226,226,232,.38); }
+.abtn--solid.is-added::before { opacity: 0; }
+.abtn--solid:disabled::before { opacity: 0; }
+.abtn--danger { color: #c7a4aa; border-color: rgba(168, 92, 106, .45); }
+.abtn--danger.is-armed { color: #fff; background: rgba(168, 92, 106, .55); border-color: transparent; }
+
+/* Form controls (16px text = no iOS zoom-on-focus) */
+.field { display: grid; gap: 8px; min-width: 0; }
+.field__label { font-size: 10.5px; font-weight: 500; letter-spacing: .18em; color: var(--silver-dim); }
+.field__label i { font-style: normal; letter-spacing: .08em; color: var(--steel); }
+.input {
+  width: 100%; min-width: 0; min-height: 48px; padding: 0 14px;
+  background: var(--obsidian-2);
+  border: 1px solid var(--line); border-radius: 2px;
+  color: var(--silver); font: inherit; font-size: 16px;
+  -webkit-appearance: none; appearance: none;
+  transition: border-color .25s;
+}
+textarea.input { padding: 12px 14px; min-height: 84px; line-height: 1.4; resize: vertical; }
+.input::placeholder { color: var(--steel); }
+.input:focus { outline: 0; border-color: var(--silver); }
+.input[aria-invalid="true"] { border-color: #a85c6a; }
+select.input {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%239b9ba8' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.input--code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ==========================================================
+   M3 Â· 8. QUICK-VIEW  (photo gallery + details)
+   ========================================================== */
+.qv { overflow: hidden; }
+.qv .x {
+  position: absolute; top: 10px; right: 10px; z-index: 6;
+  background: rgba(7, 7, 9, .78);
+  box-shadow: 0 0 0 1px var(--line);
+  width: 40px; height: 40px;
+}
+.qv__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.qv__media { position: relative; }
+
+.gallery {
+  position: relative;
+  aspect-ratio: 4 / 5; max-height: 50vh; max-height: 50dvh; width: 100%;
+  background: var(--obsidian-2);
+  overflow: hidden;
+}
+.gallery__track {
+  display: flex; height: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.gallery__track::-webkit-scrollbar { display: none; }
+.gallery__slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.gallery__slide .card__ph { position: absolute; inset: 0; }
+.gallery__img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0;
+  transition: opacity .5s var(--ease-lux);
+}
+.gallery__img.is-loaded { opacity: 1; }
+.gallery .tag { top: 12px; }
+.gallery .tag--status { left: 12px; }
+.gallery .tag--count { top: auto; bottom: 14px; right: 12px; }
+
+.gallery__dots {
+  position: absolute; left: 0; right: 0; bottom: 14px; z-index: 2;
+  display: flex; justify-content: center; gap: 6px; pointer-events: none;
+}
+.gallery__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(226,226,232,.35); transition: opacity .3s, transform .3s var(--ease-lux); }
+.gallery__dots i.is-active { background: var(--silver); transform: scale3d(1.35, 1.35, 1); }
+
+.gallery__nav {
+  position: absolute; top: 50%; z-index: 3;
+  width: 42px; height: 42px; margin-top: -21px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(7, 7, 9, .72); color: var(--silver);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform .25s var(--ease-lux), background .25s;
+}
+.gallery__nav:hover { background: rgba(7, 7, 9, .92); }
+.gallery__nav:active { transform: scale3d(.92, .92, 1); }
+.gallery__nav--prev { left: 10px; }
+.gallery__nav--next { right: 10px; }
+@media (hover: none) { .gallery__nav { display: none; } }        /* touch = swipe instead */
+.qv.is-single .gallery__nav, .qv.is-single .gallery__dots, .qv.is-single .tag--count, .qv.is-single .thumbs { display: none; }
+
+.thumbs {
+  position: relative;
+  display: flex; gap: 8px;
+  padding: 10px var(--pad);
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.thumbs::-webkit-scrollbar { display: none; }
+.thumb {
+  position: relative; flex: none;
+  width: 52px; aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: var(--obsidian-2);
+  opacity: .55;
+  transition: opacity .3s, border-color .3s;
+}
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb.is-active { opacity: 1; border-color: var(--silver); }
+
+.qv__info { padding: 20px var(--pad) 22px; display: grid; gap: 18px; }
+.qv__eyebrow { font-size: 10.5px; font-weight: 500; letter-spacing: .2em; color: var(--silver-dim); }
+.qv__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.25rem, 5.4vw, 1.7rem); line-height: 1.15; letter-spacing: -.01em; }
+.specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 2px; }
+.specs > div { padding: 12px 12px; min-width: 0; }
+.specs > div + div { border-left: 1px solid var(--line); }
+.specs dt { font-size: 10px; letter-spacing: .18em; color: var(--silver-dim); }
+.specs dd { margin-top: 4px; font-family: var(--font-display); font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.fit__label { font-size: 10.5px; font-weight: 500; letter-spacing: .18em; color: var(--silver-dim); margin-bottom: 8px; }
+.fit p { color: var(--silver); font-size: .95rem; line-height: 1.55; max-width: 60ch; }
+.qv__note { font-family: var(--font-gothic); font-size: 1.15rem; color: var(--silver-dim); line-height: 1.3; }
+
+.qv__cta {
+  flex: none;
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #0a0a0e;
+}
+.qv__price { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; white-space: nowrap; }
+.qv__price.is-sold { color: var(--steel); text-decoration: line-through; text-decoration-thickness: 1px; }
+.qv__btns { flex: 1; display: flex; gap: 8px; min-width: 0; }
+.qv__btns .abtn { flex: 1; min-width: 0; }
+.qv__btns .abtn[hidden] { display: none; }
+
+/* Card extras (photo count badge) */
+.tag--count { top: auto; bottom: 10px; right: 10px; background: rgba(7, 7, 9, .78); color: var(--silver); box-shadow: 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
+
+.grid__empty {
+  width: 100%; max-width: 1280px; margin: 0 auto; padding: 56px var(--pad);
+  text-align: center; font-family: var(--font-gothic); font-size: 1.4rem; color: var(--silver-dim); line-height: 1.35;
+}
+
+/* â‰¥ 820px: quick-view becomes a centred two-column modal */
+@media (min-width: 820px) {
+  .layer--sheet { display: grid; place-items: center; }
+  .panel--sheet {
+    position: relative; left: auto; right: auto; bottom: auto;
+    width: min(980px, 92vw); height: min(720px, 90vh); height: min(720px, 90dvh); max-height: none;
+    border-width: 1px; border-radius: 4px;
+    transform: translate3d(0, 18px, 0); opacity: 0;
+  }
+  .layer.is-open .panel--sheet { transform: none; opacity: 1; }
+  .qv { display: grid; grid-template-columns: 1.08fr 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .qv__scroll { display: contents; }
+  .qv__media { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .gallery { flex: 1; min-height: 0; aspect-ratio: auto; max-height: none; }
+  .thumbs { padding-inline: 16px; border-bottom: 0; border-top: 1px solid var(--line); }
+  .qv__info { grid-column: 2; grid-row: 1; overflow-y: auto; align-content: start; padding: 34px 32px 20px; }
+  .qv__cta { grid-column: 2; grid-row: 2; padding: 16px 32px; }
+  .qv__title { font-size: 1.75rem; }
+}
+
+/* ==========================================================
+   M3 Â· 9. YOUR BAG DRAWER
+   ========================================================== */
+.bag__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--pad) 20px; }
+.bag__empty { display: none; padding: 56px 0 20px; text-align: center; gap: 14px; justify-items: center; color: var(--silver-dim); }
+.bag__empty-title { font-family: var(--font-gothic); font-size: 1.9rem; color: var(--silver); line-height: 1.1; }
+.bag__empty p { max-width: 30ch; }
+.bag__empty .abtn { width: auto; padding: 0 28px; margin-top: 8px; }
+.bag.is-empty .bag__empty { display: grid; }
+.bag.is-empty .bag__form, .bag.is-empty .bag__foot { display: none; }
+
+.bag__list { list-style: none; }
+.bagitem { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.bagitem__thumb { position: relative; width: 64px; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: var(--obsidian-2); }
+.bagitem__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bagitem__title { font-size: .9rem; font-weight: 500; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bagitem__meta { margin-top: 3px; font-size: 10.5px; letter-spacing: .12em; color: var(--silver-dim); }
+.bagitem__price { margin-top: 6px; font-family: var(--font-display); font-weight: 700; }
+.bagitem__remove { align-self: start; min-height: 44px; padding: 0 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--silver-dim); text-decoration: underline; text-decoration-color: var(--steel); text-underline-offset: 4px; transition: color .25s; }
+.bagitem__remove:hover { color: var(--silver); }
+
+.bag__form { display: grid; gap: 16px; padding-top: 24px; }
+.bag__sub { font-size: 10.5px; font-weight: 500; letter-spacing: .2em; color: var(--silver-dim); }
+
+.bag__foot { flex: none; display: grid; gap: 10px; padding: 14px var(--pad) 16px; border-top: 1px solid var(--line); background: #0a0a0e; }
+.bag__total { display: flex; align-items: baseline; justify-content: space-between; font-size: 11.5px; letter-spacing: .18em; color: var(--silver-dim); }
+.bag__total b { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: 0; color: var(--silver); }
+.bag__err { min-height: 0; font-size: 12.5px; color: #d6a2ab; }
+.bag__err:empty { display: none; }
+.bag__sec { display: flex; align-items: center; gap: 10px; }
+.bag__sec .abtn { flex: 1; }
+
+/* ==========================================================
+   M3 Â· 10. ADMIN
+   ========================================================== */
+.gate { display: grid; gap: 14px; align-content: start; padding: 40px var(--pad); max-width: 420px; }
+.gate__title { font-family: var(--font-gothic); font-size: 2rem; line-height: 1.1; }
+.gate__hint { color: var(--silver-dim); margin-top: -8px; }
+.gate__input { letter-spacing: .4em; text-align: center; font-size: 20px; }
+.gate__err { min-height: 1.2em; font-size: 12.5px; color: #d6a2ab; }
+
+.console { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tabs { flex: none; display: flex; border-bottom: 1px solid var(--line); }
+.tab { position: relative; flex: 1; min-height: 48px; font-size: 11px; font-weight: 500; letter-spacing: .16em; color: var(--silver-dim); transition: color .25s; }
+.tab::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -1px; height: 2px; background: var(--chrome); transform: scale3d(0, 1, 1); transition: transform .35s var(--ease-lux); }
+.tab.is-active { color: var(--silver); }
+.tab.is-active::after { transform: none; }
+.console__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px var(--pad) 32px; }
+
+.aform { display: grid; gap: 16px; }
+.aform__msg { min-height: 1.2em; font-size: 12.5px; color: #d6a2ab; }
+.aform__msg.is-ok { color: var(--silver); }
+.drop {
+  display: grid; justify-items: center; gap: 6px; padding: 22px 14px;
+  border: 1px dashed rgba(226,226,232,.3); border-radius: 2px;
+  color: var(--silver-dim); font-size: .9rem; text-align: center; cursor: pointer;
+  transition: border-color .25s, color .25s;
+}
+.drop:hover { color: var(--silver); border-color: var(--silver); }
+@supports selector(:has(*)) { .field:has(#afFiles:focus-visible) .drop { border-color: var(--silver); color: var(--silver); } }
+.drop small { font-size: 11px; letter-spacing: .1em; color: var(--silver); min-height: 1em; }
+.pphotos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.pphotos:empty { display: none; }
+.pphoto { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: var(--obsidian-2); }
+.pphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pphoto__cover { position: absolute; left: 4px; bottom: 4px; padding: 3px 6px; border-radius: 999px; font-size: 9px; font-weight: 600; letter-spacing: .12em; background: var(--chrome); color: var(--obsidian); }
+.pphoto button { position: absolute; display: grid; place-items: center; background: rgba(7, 7, 9, .85); color: var(--silver); }
+.pphoto__rm { top: 0; right: 0; width: 32px; height: 32px; font-size: 18px; line-height: 1; }
+.pphoto__mk { left: 0; bottom: 0; right: 0; height: 28px; font-size: 9px; letter-spacing: .12em; }
+
+.stock__sum { font-size: 11px; letter-spacing: .16em; color: var(--silver-dim); margin-bottom: 14px; }
+.stock { list-style: none; display: grid; gap: 12px; }
+.stock__item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--obsidian-2); }
+.stock__thumb { position: relative; width: 56px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: var(--obsidian); }
+.stock__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stock__title { font-size: .9rem; font-weight: 500; line-height: 1.3; }
+.stock__meta { margin-top: 3px; font-size: 10.5px; letter-spacing: .1em; color: var(--silver-dim); }
+.stock__acts { grid-column: 1 / -1; display: flex; gap: 8px; align-items: stretch; }
+.seg { flex: 1; display: grid; grid-template-columns: 1.6fr 1fr; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; }
+.seg button { position: relative; min-height: 44px; padding: 0 4px; font-size: 9.5px; font-weight: 500; letter-spacing: .05em; white-space: nowrap; color: var(--silver-dim); transition: color .25s; }
+.seg button::before { content: ""; position: absolute; inset: 0; background: var(--chrome); opacity: 0; transition: opacity .3s var(--ease-lux); }
+.seg button span { position: relative; }
+.seg button[aria-pressed="true"] { color: var(--obsidian); font-weight: 600; }
+.seg button[aria-pressed="true"]::before { opacity: 1; }
+.seg button[data-set="sold"][aria-pressed="true"] { color: #fff; }
+.seg button[data-set="sold"][aria-pressed="true"]::before { background: #6a3640; }
+.stock__del { flex: none; min-width: 84px; min-height: 44px; padding: 0 10px; font-size: 10px; letter-spacing: .1em; border: 1px solid rgba(168, 92, 106, .45); border-radius: 2px; color: #c7a4aa; transition: background .25s, color .25s; }
+.stock__del.is-armed { background: rgba(168, 92, 106, .6); color: #fff; border-color: transparent; }
+.stock__empty { padding: 28px 0; text-align: center; color: var(--silver-dim); }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 2px; }
+.stats > div { padding: 14px 12px; }
+.stats > div + div { border-left: 1px solid var(--line); }
+.stats b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; }
+.stats span { font-size: 10px; letter-spacing: .16em; color: var(--silver-dim); }
+.meter { height: 3px; margin-top: 16px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--chrome); transform-origin: left center; transform: scale3d(0, 1, 1); transition: transform .5s var(--ease-lux); }
+.data__note { margin: 8px 0 20px; font-size: 12px; color: var(--silver-dim); }
+.data__btns { display: grid; gap: 10px; margin-bottom: 22px; }
+.howto { margin-top: 22px; display: grid; gap: 8px; color: var(--silver-dim); font-size: .9rem; line-height: 1.5; }
+.howto ol { padding-left: 1.2em; display: grid; gap: 6px; }
+.howto b { color: var(--silver); font-weight: 500; }
+.howto code { font-size: .85em; padding: 1px 5px; border-radius: 2px; background: var(--obsidian-2); border: 1px solid var(--line); color: var(--silver); }
+
+/* ==========================================================
+   M3 Â· 11. FOOTER + TOAST
+   ========================================================== */
+.foot {
+  position: relative; z-index: 2;
+  display: grid; justify-items: center; gap: 4px;
+  padding: 30px var(--pad) calc(34px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--obsidian);
+  text-align: center;
+}
+.foot__brand { font-size: 10.5px; font-weight: 500; letter-spacing: .2em; color: var(--silver-dim); overflow-wrap: anywhere; line-height: 1.8; }
+.foot__credit {
+  min-height: 44px; padding: 0 12px;
+  font-family: var(--font-gothic); font-size: 1.15rem; color: var(--steel);
+  transition: color .3s;
+}
+.foot__credit:hover, .foot__credit:focus-visible { color: var(--silver-dim); }
+
+.toast {
+  position: fixed; left: 50%; top: calc(var(--nav-h) + env(safe-area-inset-top) + 10px);   /* top, so it never covers checkout buttons */
+  z-index: 1300;
+  width: max-content; max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  background: #15151b; border: 1px solid rgba(226,226,232,.28); border-radius: 2px;
+  color: var(--silver); font-size: 12.5px; letter-spacing: .06em; text-align: center;
+  opacity: 0; pointer-events: none;
+  transform: translate3d(-50%, -14px, 0);
+  transition: opacity .3s var(--ease-lux), transform .4s var(--ease-lux);
+}
+.toast.is-on { opacity: 1; transform: translate3d(-50%, 0, 0); }
+.toast:empty { display: none; }
+
+@media (min-width: 768px) {
+  .foot { padding-block: 36px 40px; }
+  .foot__brand { font-size: 11.5px; }
+}
+
+
+
+=== script.js ===
+
+/* ==========================================================
+   THRIFT UNCLE â€” script.js  (Milestone 1 + 2 + 3)
+   Modules:  CONFIG Â· DOM Â· Intro (preloader) Â· Util/Store/Toast/Layers (shared) Â· Cart Â· Shop (catalogue + grid)
+             Â· QuickView (photo gallery) Â· Bag (drawer + WhatsApp checkout) Â· Photo (canvas compressor)
+             Â· Admin (PIN-gated inventory manager) Â· Boot
+   Everything animated is transform/opacity only â†’ GPU friendly.
+   ========================================================== */
+
+(() => {
+  'use strict';
+
+  /* ---------- CONFIG ---------- */
+  const CONFIG = {
+    // â–¼â–¼â–¼ EDIT THESE â–¼â–¼â–¼ ------------------------------------------------------
+    whatsappNumber: '919999999999',   // country code + number, digits only (91 = India). Swap in your friend's number here.
+    adminPin: '1234',                 // PIN for the hidden Admin panel. Change it! (see note in the reply: this is a soft lock)
+    // â–²â–²â–² EDIT THESE â–²â–²â–² ------------------------------------------------------
+
+    loadDuration: 3.4,          // seconds for the 0 â†’ 100% counter
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+    // Admin photo uploads are shrunk on a <canvas> so localStorage (â‰ˆ5 MB) isn't bloated
+    maxPhotos: 6,               // per item
+    photoMaxSide: 900,          // px, longest edge
+    photoQuality: 0.7,          // JPEG quality 0â€“1
+
+    // localStorage keys (bump the suffix if the product shape ever changes)
+    keys: {
+      products: 'thriftuncle.products.v1',
+      cart: 'thriftuncle.cart.v1',
+      customer: 'thriftuncle.customer.v1',
+    },
+  };
+
+  /* ---------- DOM ---------- */
+  const $ = (sel) => document.querySelector(sel);
+  const root = document.documentElement;
+  const el = {
+    loader: $('#loader'),
+    curtainL: $('.loader__curtain--left'),
+    curtainR: $('.loader__curtain--right'),
+    meter: $('#loaderMeter'),
+    percent: $('#percent'),
+    lineFill: $('#lineFill'),
+    dock: $('#dock'),
+    tilt: $('#tilt'),
+    medal: $('#medal'),
+    sheenBar: $('#sheenBar'),
+    glare: $('#glare'),
+    brandLogo: $('#brandLogo'),
+    replay: $('#replay'),
+    reveals: document.querySelectorAll('[data-reveal]'),
+    cartCount: $('#cartCount'),
+    cartBtn: $('#cartBtn'),
+  };
+
+  /* ==========================================================
+     INTRO / PRELOADER
+     ========================================================== */
+  const Intro = {
+    tl: null,
+    tiltX: null, tiltY: null, glareX: null, glareY: null,
+
+    /** Put every animated element back to its starting state (also used by Replay). */
+    reset() {
+      if (this.tl) this.tl.kill();
+      window.scrollTo(0, 0);
+      root.classList.add('is-loading');
+      root.classList.remove('is-docked');
+      el.loader.hidden = false;
+
+      gsap.set(el.curtainL, { xPercent: 0 });
+      gsap.set(el.curtainR, { xPercent: 0 });
+      gsap.set(el.dock, { x: 0, y: 0, scale: 1, opacity: 1 });
+      gsap.set(el.tilt, { rotationX: 0, rotationY: 0 });
+      gsap.set(el.medal, { scale: 0.25, rotationY: -540, rotationX: 38, opacity: 0, transformPerspective: 1100 });
+      gsap.set(el.sheenBar, { xPercent: -160, skewX: -14 });
+      gsap.set(el.glare, { xPercent: 0, yPercent: 0 });
+      gsap.set(el.meter, { opacity: 1, y: 0 });
+      gsap.set(el.lineFill, { scaleX: 0 });
+      el.percent.textContent = '0';
+    },
+
+    /** Header position the medallion will dock into (measured at animation time). */
+    dockDelta() {
+      const from = el.dock.getBoundingClientRect();
+      const to = el.brandLogo.getBoundingClientRect();
+      return {
+        x: (to.left + to.width / 2) - (from.left + from.width / 2),
+        y: (to.top + to.height / 2) - (from.top + from.height / 2),
+        scale: to.width / from.width,
+      };
+    },
+
+    /** Master timeline: flip-in â†’ count to 100 â†’ dock + curtain parts â†’ hero reveal. */
+    play() {
+      if (!window.gsap) return this.skip();
+      this.reset();
+
+      const counter = { v: 0 };
+      const tl = (this.tl = gsap.timeline({ defaults: { ease: 'power3.out' } }));
+
+      // a) Medallion flips out of the dark with a light sweep
+      tl.to(el.medal, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0.2)
+        .to(el.medal, { scale: 1, rotationY: 0, rotationX: 0, duration: 2.1, ease: 'expo.out' }, 0.2)
+        .to(el.sheenBar, { xPercent: 380, duration: 1.3, ease: 'power2.inOut' }, 1.0);
+
+      // b) Progress line + percentage counter
+      tl.to(counter, {
+        v: 100,
+        duration: CONFIG.loadDuration,
+        ease: 'power2.inOut',
+        onUpdate: () => {
+          const n = Math.round(counter.v);
+          el.percent.textContent = n;
+          gsap.set(el.lineFill, { scaleX: counter.v / 100 });
+        },
+      }, 0.4);
+
+      // c) At 100%: final glint, then dock into header while the curtain parts
+      const t100 = 0.4 + CONFIG.loadDuration + 0.15;
+      tl.set(el.sheenBar, { xPercent: -160 }, t100 - 0.05)
+        .to(el.sheenBar, { xPercent: 380, duration: 0.8, ease: 'power2.inOut' }, t100)
+        .to(el.meter, { opacity: 0, y: 12, duration: 0.4, ease: 'power2.in' }, t100 + 0.3)
+        .to(el.dock, {
+          x: () => this.dockDelta().x,
+          y: () => this.dockDelta().y,
+          scale: () => this.dockDelta().scale,
+          duration: 1.2,
+          ease: 'power3.inOut',
+        }, t100 + 0.7)
+        .to(el.curtainL, { xPercent: -100, duration: 1.2, ease: 'power4.inOut' }, t100 + 0.8)
+        .to(el.curtainR, { xPercent: 100, duration: 1.2, ease: 'power4.inOut' }, t100 + 0.8)
+        // swap: real header logo appears, flying medal vanishes
+        .add(() => {
+          root.classList.add('is-docked');
+          gsap.set(el.dock, { opacity: 0 });
+        }, t100 + 1.9);
+
+      // d) Hero + header copy stagger in (starts as the curtain opens)
+      tl.fromTo(el.reveals,
+        { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, stagger: 0.09, ease: 'power3.out' },
+        t100 + 1.15
+      );
+
+      tl.add(() => this.finish());
+
+      if (CONFIG.reducedMotion) tl.timeScale(3);   // keep Replay usable, just quicker
+    },
+
+    /** Cleanup so the live page has no leftover inline styles or hidden layers. */
+    finish() {
+      root.classList.remove('is-loading');
+      root.classList.add('is-docked');
+      gsap.set(el.reveals, { clearProps: 'all' });
+      el.loader.hidden = true;
+    },
+
+    /** Fallback: no GSAP (offline / CDN blocked) â†’ show the page immediately. */
+    skip() {
+      root.classList.remove('is-loading');
+      root.classList.add('is-docked');
+      el.loader.hidden = true;
+    },
+
+    /** Interactive 3D tilt + shimmer that follows finger / cursor over the loader. */
+    bindTilt() {
+      if (!window.gsap) return;
+      const opts = { duration: 0.6, ease: 'power3.out' };
+      this.tiltX = gsap.quickTo(el.tilt, 'rotationX', opts);
+      this.tiltY = gsap.quickTo(el.tilt, 'rotationY', opts);
+      this.glareX = gsap.quickTo(el.glare, 'xPercent', opts);
+      this.glareY = gsap.quickTo(el.glare, 'yPercent', opts);
+
+      const move = (e) => {
+        if (el.loader.hidden) return;
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;     // -1 â€¦ 1
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        this.tiltY(nx * 24);
+        this.tiltX(-ny * 24);
+        this.glareX(nx * 30);
+        this.glareY(ny * 30);
+      };
+      const rest = () => { this.tiltX(0); this.tiltY(0); this.glareX(0); this.glareY(0); };
+
+      el.loader.addEventListener('pointermove', move, { passive: true });
+      el.loader.addEventListener('pointerleave', rest);
+      el.loader.addEventListener('pointerup', rest);
+    },
+  };
+
+
+  /* ==========================================================
+     SHARED HELPERS  (Util Â· Store Â· Toast Â· Layers)
+     ========================================================== */
+  const U = {
+    price: (n) => 'â‚¹' + Number(n).toLocaleString('en-IN'),
+    pad2: (n) => String(n).padStart(2, '0'),
+    esc: (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])),
+    isVisible: (n) => n.getClientRects().length > 0,
+    smooth: () => (CONFIG.reducedMotion ? 'auto' : 'smooth'),
+
+    /** Tactile press-and-settle (transform only, via WAAPI). */
+    tap(node) {
+      if (CONFIG.reducedMotion || !node || !node.animate) return;
+      node.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(.93)', offset: .3 }, { transform: 'scale(1.03)', offset: .7 }, { transform: 'scale(1)' }],
+        { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+      );
+    },
+
+    /** Delegated image handling: fade in on load, remove on error so the branded placeholder behind stays visible. */
+    imageFallback(container) {
+      container.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('is-loaded'); }, true);
+      container.addEventListener('error', (e) => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    },
+
+    /** Clipboard with a fallback for http:// / older browsers. Resolves true/false. */
+    async copy(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+      } catch (_) { /* fall through to the legacy path */ }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      ta.remove();
+      return ok;
+    },
+
+    /** Trigger a file download from text / Blob. */
+    download(filename, data, type = 'text/plain') {
+      const blob = data instanceof Blob ? data : new Blob([data], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    },
+  };
+
+  /** Safe localStorage wrapper: private-mode / quota / disabled-storage never throw. */
+  const Store = {
+    read(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); } catch (_) { return fallback; }
+    },
+    write(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
+    },
+    drop(key) { try { localStorage.removeItem(key); } catch (_) { /* ignore */ } },
+    size(key) { try { return (localStorage.getItem(key) || '').length; } catch (_) { return 0; } },
+  };
+
+  /** One live-region toast. */
+  const Toast = {
+    node: null, timer: 0,
+    show(message, ms = 2400) {
+      this.node = this.node || $('#toast');
+      if (!this.node) return;
+      this.node.textContent = message;
+      this.node.classList.add('is-on');
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.node.classList.remove('is-on'), ms);
+    },
+  };
+
+  /**
+   * Layers: shared open/close logic for the quick-view, bag and admin overlays.
+   * Handles scroll-lock, Esc, focus trap + focus return, and backdrop / [data-close] clicks.
+   * The slide / fade itself is pure CSS (transform + opacity) driven by the `.is-open` class.
+   */
+  const Layers = {
+    stack: [],
+    FOCUSABLE: 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
+
+    create(rootEl, hooks = {}) {
+      const layer = {
+        root: rootEl, hooks, isOpen: false, returnTo: null,
+        open: (trigger) => this.open(layer, trigger),
+        close: () => this.close(layer),
+      };
+      rootEl.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) layer.close(); });
+      return layer;
+    },
+
+    open(layer, trigger) {
+      if (layer.isOpen) return;
+      layer.isOpen = true;
+      layer.returnTo = trigger || document.activeElement;
+      this.stack.push(layer);
+      layer.root.setAttribute('aria-hidden', 'false');
+      layer.root.classList.add('is-open');
+      root.classList.add('is-locked');
+      if (layer.hooks.onOpen) layer.hooks.onOpen();
+      requestAnimationFrame(() => {
+        const target = [...layer.root.querySelectorAll('[data-autofocus]')].find(U.isVisible) || layer.root.querySelector('.x');
+        if (target) target.focus({ preventScroll: true });
+      });
+    },
+
+    close(layer) {
+      if (!layer.isOpen) return;
+      layer.isOpen = false;
+      this.stack = this.stack.filter((l) => l !== layer);
+      layer.root.classList.remove('is-open');
+      layer.root.setAttribute('aria-hidden', 'true');
+      if (!this.stack.length) root.classList.remove('is-locked');
+      if (layer.hooks.onClose) layer.hooks.onClose();
+      const back = layer.returnTo;
+      layer.returnTo = null;
+      if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true });
+    },
+
+    top() { return this.stack[this.stack.length - 1]; },
+
+    init() {
+      document.addEventListener('keydown', (e) => {
+        const layer = this.top();
+        if (!layer) return;
+        if (e.key === 'Escape') { e.preventDefault(); layer.close(); }
+        else if (e.key === 'Tab') this.trap(e, layer);
+      });
+    },
+
+    trap(e, layer) {
+      const nodes = [...layer.root.querySelectorAll(this.FOCUSABLE)].filter(U.isVisible);
+      if (!nodes.length) return;
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (!layer.root.contains(document.activeElement) || (e.shiftKey && document.activeElement === first)) {
+        e.preventDefault(); (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    },
+  };
+
+  /* ==========================================================
+     CART  (state + events + WhatsApp message builder)
+     - Items are 1-of-1, so each product can only be in the bag once.
+     - Every change fires  document â†’ "cart:change" { detail: { items } }
+       so the grid buttons, quick-view and bag drawer all stay in sync without coupling.
+     - Item ids are remembered in localStorage so a refresh doesn't empty the bag.
+     ========================================================== */
+  const Cart = {
+    items: [],
+
+    has(id) { return this.items.some((p) => p.id === id); },
+    add(product) {
+      if (this.has(product.id)) return false;
+      this.items.push(product);
+      this._changed(true);
+      return true;
+    },
+    remove(id) {
+      if (!this.has(id)) return;
+      this.items = this.items.filter((p) => p.id !== id);
+      this._changed(true);
+    },
+    clear() { this.items = []; this._changed(false); },
+    total() { return this.items.reduce((sum, p) => sum + p.price, 0); },
+
+    /** Rebuild from saved ids (called once at boot, after the catalogue is loaded). */
+    restore() {
+      const ids = Store.read(CONFIG.keys.cart, []);
+      if (!Array.isArray(ids)) return;
+      this.items = ids.map((id) => Shop.get(id)).filter((p) => p && !p.isSoldOut);
+      this._changed(false);
+    },
+
+    /** After the catalogue changes (Admin): drop anything deleted / sold, re-point the rest. Returns how many were dropped. */
+    sync() {
+      const next = this.items.map((p) => Shop.get(p.id)).filter((p) => p && !p.isSoldOut);
+      const dropped = this.items.length - next.length;
+      this.items = next;
+      this._changed(false);
+      return dropped;
+    },
+
+    /** Updates the header badge + its accessible label. */
+    setCount(n) {
+      el.cartCount.textContent = n;
+      el.cartBtn.setAttribute('aria-label', `Open cart, ${n} item${n === 1 ? '' : 's'}`);
+    },
+
+    _changed(pop) {
+      this.setCount(this.items.length);
+      Store.write(CONFIG.keys.cart, this.items.map((p) => p.id));
+      if (pop && !CONFIG.reducedMotion && el.cartCount.animate) {
+        el.cartCount.animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }],
+          { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+        );
+      }
+      document.dispatchEvent(new CustomEvent('cart:change', { detail: { items: [...this.items] } }));
+    },
+
+    /** Clean, itemised receipt (WhatsApp renders *bold*). `c` = { name, city, ig } */
+    message(c) {
+      const line = 'â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€';
+      const out = ['*THRIFT UNCLE â€” NEW ORDER*', line];
+      this.items.forEach((p, i) => {
+        out.push(`${i + 1}. *${p.title}*`);
+        out.push(`    Size ${p.size} | Cond ${p.condition} | ${U.price(p.price)}`);
+        out.push(`    Ref: ${p.id}`);
+      });
+      out.push(line);
+      out.push(`*TOTAL: ${U.price(this.total())}*  (${this.items.length} piece${this.items.length === 1 ? '' : 's'}, all 1 of 1)`);
+      out.push(line);
+      out.push('*CUSTOMER*');
+      out.push(`Name: ${c.name}`);
+      out.push(`Delivery: ${c.city}`);
+      if (c.ig) out.push(`Instagram: @${c.ig}`);
+      out.push('', 'Please confirm availability + payment details. Thank you!');
+      return out.join('\n');
+    },
+
+    whatsappURL(c) {
+      const number = String(CONFIG.whatsappNumber).replace(/\D/g, '');
+      return `https://wa.me/${number}?text=${encodeURIComponent(this.message(c))}`;
+    },
+  };
+
+  /* ==========================================================
+     SHOP  (catalogue data, product grid, filters, scroll reveal)
+     - `products` below is the SEED catalogue that ships with the site.
+     - If the owner has used the Admin panel, their saved catalogue (localStorage) replaces it on this browser.
+     - Admin â†’ Data â†’ "Copy JS snippet" generates a replacement for this whole `products: [...]` block.
+     ========================================================== */
+  const Shop = {
+    /* ---- Product data ----------------------------------------------------------------------
+       category: jackets | tees | hoodies | bottoms        price: plain number (INR)
+       images:   2â€“3 photos per piece (front, back, detail). First = cover. Paths ("images/x.jpg") or URLs.
+       fit:      optional fit / measurement note shown in Quick-View
+       The photos below are Unsplash PLACEHOLDERS â€” swap for your own anytime.                    */
+    products: [
+      { id: 'tu-001', title: 'Vintage Carhartt Work Jacket', category: 'jackets', price: 4299, size: 'L', condition: '9/10', isSoldOut: false,
+        fit: 'Boxy workwear cut with a roomy chest. Runs about one size up. Exact measurements on request via WhatsApp.',
+        images: [
+          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.6&fp-z=2.2&q=70',
+        ] },
+      { id: 'tu-002', title: 'Heavyweight Washed Graphic Tee', category: 'tees', price: 1299, size: 'XL', condition: '9.5/10', isSoldOut: false,
+        fit: 'Heavy cotton, oversized drop-shoulder fit. Sun-faded wash on the graphic is natural.',
+        images: [
+          'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&q=70',
+        ] },
+      { id: 'tu-003', title: 'Distressed Y2K Cargo Pants', category: 'bottoms', price: 2499, size: 'M', condition: '8.5/10', isSoldOut: true,
+        fit: 'Relaxed baggy leg with deep cargo pockets. Distressing at the hems is original.',
+        images: [
+          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=640&q=70',
+        ] },
+      { id: 'tu-004', title: 'Oversized Boxy Hoodie', category: 'hoodies', price: 2199, size: 'L', condition: '9.5/10', isSoldOut: false,
+        fit: 'Cropped, boxy and wide through the body. Heavy fleece with a double-layer hood.',
+        images: [
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.35&fp-z=2.2&q=70',
+        ] },
+      { id: 'tu-005', title: 'Racing Leather Bomber', category: 'jackets', price: 6999, size: 'L', condition: '9/10', isSoldOut: true,
+        fit: 'Slim through the body, short bomber length. Real leather with natural creasing.',
+        images: [
+          'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.55&fp-z=2.2&q=70',
+        ] },
+      { id: 'tu-006', title: 'Faded Bootleg Tour Tee', category: 'tees', price: 1599, size: 'M', condition: '9/10', isSoldOut: false,
+        fit: 'Standard boxy tee fit, a touch cropped. Single-stitch hem, authentic fade.',
+        images: [
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.4&fp-z=2.2&q=70',
+        ] },
+      { id: 'tu-007', title: 'Heavy Fleece Zip Hoodie', category: 'hoodies', price: 2799, size: 'XL', condition: '9/10', isSoldOut: false,
+        fit: 'Thick brushed fleece, full zip, relaxed through the body. Sleeves run long.',
+        images: [
+          'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.4&fp-z=2.2&q=70',
+        ] },
+      { id: 'tu-008', title: 'Washed Baggy Carpenter Denim', category: 'bottoms', price: 2899, size: 'XL', condition: '9.5/10', isSoldOut: false,
+        fit: 'Wide, baggy carpenter cut with hammer loop. Heavy denim, faded naturally.',
+        images: [
+          'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=640&q=70',
+          'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=640&h=800&crop=focalpoint&fp-x=.5&fp-y=.6&fp-z=2.2&q=70',
+        ] },
+    ],
+
+    CATEGORIES: ['jackets', 'tees', 'hoodies', 'bottoms'],
+    seed: [],
+    active: 'all',
+    cards: [],
+    io: null,
+
+    init() {
+      this.grid = $('#productGrid');
+      this.filters = $('#filters');
+      this.scroller = this.filters ? this.filters.querySelector('.filters__scroll') : null;
+      this.countEl = $('#archiveCount');
+      this.emptyEl = $('#gridEmpty');
+      if (!this.grid) return;
+
+      this.seed = JSON.parse(JSON.stringify(this.products));   // keep a pristine copy for "Reset"
+      this.load();
+      U.imageFallback(this.grid);
+      this.setupReveal();
+      this.bindEvents();
+      this.render();
+      this.applyFilter('all');
+    },
+
+    /* ---------- data layer ---------- */
+    /** Coerce any product (old M2 shape with `image`, or hand-edited JSON) into the current shape. */
+    normalize(raw) {
+      const images = Array.isArray(raw.images) ? raw.images.filter(Boolean).map(String) : (raw.image ? [String(raw.image)] : []);
+      return {
+        id: String(raw.id),
+        title: String(raw.title || 'Untitled piece'),
+        category: this.CATEGORIES.includes(raw.category) ? raw.category : 'tees',
+        price: Math.max(0, Math.round(Number(raw.price) || 0)),
+        size: String(raw.size || 'â€”'),
+        condition: String(raw.condition || 'â€”'),
+        fit: String(raw.fit || ''),
+        isSoldOut: !!raw.isSoldOut,
+        images,
+      };
+    },
+
+    /** Saved catalogue (Admin) wins over the seed; an empty saved list is respected (owner deleted everything). */
+    load() {
+      const saved = Store.read(CONFIG.keys.products, null);
+      const source = Array.isArray(saved) ? saved : this.seed;
+      this.products = source.map((p) => this.normalize(p));
+    },
+    save() { return Store.write(CONFIG.keys.products, this.products); },
+
+    get(id) { return this.products.find((p) => p.id === id); },
+    nextId() {
+      const max = Math.max(0, ...this.products.map((p) => parseInt(String(p.id).replace(/\D/g, ''), 10) || 0));
+      return 'tu-' + String(max + 1).padStart(3, '0');
+    },
+
+    /* Mutations used by the Admin panel. Each one persists, then refreshes the live grid + bag. Returns false if storage is full. */
+    add(product) {
+      this.products.unshift(product);
+      if (!this.save()) { this.products.shift(); return false; }
+      this.refresh();
+      return true;
+    },
+    setSold(id, sold) {
+      const p = this.get(id);
+      if (!p) return false;
+      const before = p.isSoldOut;
+      p.isSoldOut = sold;
+      if (!this.save()) { p.isSoldOut = before; return false; }
+      this.refresh();
+      return true;
+    },
+    remove(id) {
+      const i = this.products.findIndex((p) => p.id === id);
+      if (i < 0) return false;
+      const [gone] = this.products.splice(i, 1);
+      if (!this.save()) { this.products.splice(i, 0, gone); return false; }
+      this.refresh();
+      return true;
+    },
+    reset() {
+      Store.drop(CONFIG.keys.products);
+      this.products = this.seed.map((p) => this.normalize(p));
+      this.refresh();
+    },
+
+    /** Re-draw everything that depends on the catalogue. */
+    refresh() {
+      this.render();
+      this.applyFilter(this.active);
+      const dropped = Cart.sync();
+      QuickView.onCatalogChange();
+      Admin.onCatalogChange();
+      if (dropped) Toast.show(`${dropped} item${dropped === 1 ? '' : 's'} removed from the bag (no longer available)`);
+    },
+
+    /* ---------- render ---------- */
+    cardHTML(p) {
+      const sold = p.isSoldOut;
+      const n = p.images.length;
+      const title = U.esc(p.title);
+      return `
+      <article class="card${sold ? ' is-sold' : ''}" data-id="${U.esc(p.id)}" data-cat="${p.category}">
+        <button class="card__media" type="button" data-open="${U.esc(p.id)}" aria-label="Quick view: ${title}">
+          <span class="card__ph" aria-hidden="true"><img src="logo.png" alt="" draggable="false"><span>${p.category.toUpperCase()}</span></span>
+          ${n ? `<img class="card__img" src="${U.esc(p.images[0])}" alt="" width="640" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+          <span class="tag tag--status ${sold ? 'tag--sold' : 'tag--one'}">${sold ? 'SOLD OUT' : '1 OF 1'}</span>
+          <span class="tag tag--size">SIZE ${U.esc(p.size)}</span>
+          ${n > 1 ? `<span class="tag tag--count" aria-label="${n} photos">1/${n}</span>` : ''}
+        </button>
+        <div class="card__body">
+          <h3 class="card__title"><button class="card__titlebtn" type="button" data-open="${U.esc(p.id)}">${title}</button></h3>
+          <div class="card__row">
+            <span class="card__price">${U.price(p.price)}</span>
+            <span class="card__cond">COND ${U.esc(p.condition)}</span>
+          </div>
+          <button class="abtn" type="button" data-add="${U.esc(p.id)}"${sold ? ' disabled aria-disabled="true"' : ''}>
+            <span class="abtn__label">${sold ? 'CLAIMED' : 'ADD TO BAG +'}</span>
+          </button>
+        </div>
+      </article>`;
+    },
+
+    render() {
+      if (this.io) this.io.disconnect();                        // stale cards are about to be replaced
+      this.grid.innerHTML = this.products.map((p) => this.cardHTML(p)).join('');
+      this.cards = [...this.grid.querySelectorAll('.card')];
+      this.syncButtons();
+    },
+
+    /* ---------- scroll reveal: ONE observer, each card revealed once ---------- */
+    setupReveal() {
+      if (!('IntersectionObserver' in window)) return;
+      this.io = new IntersectionObserver((entries) => {
+        let i = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const card = entry.target;
+          card.style.setProperty('--d', `${Math.min(i++, 5) * 0.07}s`);   // gentle stagger within a batch
+          card.classList.add('is-visible');
+          this.io.unobserve(card);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    },
+
+    /** Re-arm a card so it fades/slides in again (used when a filter shows it). */
+    replay(card) {
+      card.classList.remove('is-visible');
+      void card.offsetWidth;                       // flush so the transition restarts
+      if (this.io) { this.io.unobserve(card); this.io.observe(card); }
+      else card.classList.add('is-visible');
+    },
+
+    /* ---------- filtering ---------- */
+    applyFilter(cat) {
+      this.active = cat;
+      let shown = 0;
+      this.cards.forEach((card) => {
+        const match = cat === 'all' || card.dataset.cat === cat;
+        card.hidden = !match;
+        if (match) { shown++; this.replay(card); }
+        else if (this.io) this.io.unobserve(card);
+      });
+      this.countEl.textContent = U.pad2(shown);
+      if (this.emptyEl) this.emptyEl.hidden = shown > 0;
+
+      this.filters.querySelectorAll('.pill').forEach((pill) => {
+        const on = pill.dataset.filter === cat;
+        pill.classList.toggle('is-active', on);
+        pill.setAttribute('aria-pressed', on);
+        // M3 FIX: centre the pill by scrolling ONLY the pill strip. scrollIntoView() could also nudge the
+        // page sideways on mobile, which is one of the causes of the bottom scrollbar.
+        if (on && this.scroller) {
+          const left = Math.max(0, pill.offsetLeft - (this.scroller.clientWidth - pill.offsetWidth) / 2);
+          this.scroller.scrollTo({ left, behavior: U.smooth() });
+        }
+      });
+    },
+
+    /* ---------- cart wiring ---------- */
+    syncButtons() {
+      this.grid.querySelectorAll('[data-add]:not(:disabled)').forEach((btn) => {
+        const inBag = Cart.has(btn.dataset.add);
+        btn.classList.toggle('is-added', inBag);
+        btn.setAttribute('aria-pressed', inBag);
+        btn.title = inBag ? 'Tap to remove from bag' : '';
+        btn.querySelector('.abtn__label').textContent = inBag ? 'IN BAG âœ“' : 'ADD TO BAG +';
+      });
+    },
+
+    bindEvents() {
+      this.filters.addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill');
+        if (pill && pill.dataset.filter !== this.active) this.applyFilter(pill.dataset.filter);
+      });
+
+      this.grid.addEventListener('click', (e) => {
+        // Tap the photo or the title â†’ Quick-View
+        const opener = e.target.closest('[data-open]');
+        if (opener) { QuickView.open(opener.dataset.open, opener); return; }
+
+        const btn = e.target.closest('[data-add]');
+        if (!btn || btn.disabled) return;
+        const product = this.get(btn.dataset.add);
+        if (!product || product.isSoldOut) return;
+        U.tap(btn);
+        if (Cart.has(product.id)) Cart.remove(product.id);
+        else { Cart.add(product); Toast.show('Added to your bag'); }
+      });
+
+      // Single source of truth: any cart change (grid, quick-view, bag drawer) refreshes buttons
+      document.addEventListener('cart:change', () => this.syncButtons());
+    },
+  };
+
+  /* ==========================================================
+     QUICK-VIEW  (multi-photo gallery + details + add to bag)
+     Gallery = native scroll-snap (swipe) â†’ one IntersectionObserver reports which slide is showing.
+     No touchmove / scroll listeners, nothing runs while the sheet is closed.
+     ========================================================== */
+  const QuickView = {
+    layer: null, product: null, index: 0, io: null,
+
+    init() {
+      const rootEl = $('#quickView');
+      if (!rootEl) return;
+      this.rootEl = rootEl;
+      const q = (s) => rootEl.querySelector(s);
+      Object.assign(this, {
+        track: q('#qvTrack'), thumbs: q('#qvThumbs'), dots: q('#qvDots'), count: q('#qvCount'), status: q('#qvStatus'),
+        eyebrow: q('#qvEyebrow'), title: q('#qvTitle'), size: q('#qvSize'), cond: q('#qvCond'), cat: q('#qvCat'),
+        fit: q('#qvFit'), price: q('#qvPrice'), addBtn: q('#qvAdd'), bagBtn: q('#qvBag'), prev: q('#qvPrev'), next: q('#qvNext'),
+      });
+
+      this.layer = Layers.create(rootEl, { onClose: () => this.teardown() });
+      U.imageFallback(this.track);
+      U.imageFallback(this.thumbs);
+
+      this.prev.addEventListener('click', () => this.go(this.index - 1));
+      this.next.addEventListener('click', () => this.go(this.index + 1));
+      this.thumbs.addEventListener('click', (e) => { const t = e.target.closest('[data-i]'); if (t) this.go(+t.dataset.i); });
+      rootEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); this.go(this.index - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); this.go(this.index + 1); }
+      });
+
+      this.addBtn.addEventListener('click', () => this.toggleBag());
+      this.bagBtn.addEventListener('click', () => { this.layer.close(); Bag.layer.open(el.cartBtn); });
+      document.addEventListener('cart:change', () => this.syncCTA());
+    },
+
+    open(id, trigger) {
+      const p = Shop.get(id);
+      if (!p || !this.layer) return;
+      this.product = p;
+      this.index = 0;
+
+      const imgs = p.images.length ? p.images : [''];            // no photos â†’ branded placeholder slide
+      const n = imgs.length;
+      this.eyebrow.textContent = `${p.category.toUpperCase()} â€¢ ARCHIVE PIECE`;
+      this.title.textContent = p.title;
+      this.size.textContent = p.size;
+      this.cond.textContent = p.condition;
+      this.cat.textContent = p.category.charAt(0).toUpperCase() + p.category.slice(1);
+      this.fit.textContent = p.fit || 'Exact measurements on request. Message us on WhatsApp.';
+
+      this.track.innerHTML = imgs.map((src, i) => `
+        <div class="gallery__slide" data-i="${i}">
+          <span class="card__ph" aria-hidden="true"><img src="logo.png" alt="" draggable="false"><span>${p.category.toUpperCase()}</span></span>
+          ${src ? `<img class="gallery__img" src="${U.esc(src)}" alt="${U.esc(p.title)} â€” photo ${i + 1} of ${n}" decoding="async" referrerpolicy="no-referrer" draggable="false"${i ? ' loading="lazy"' : ''}>` : ''}
+        </div>`).join('');
+      this.thumbs.innerHTML = imgs.map((src, i) => `
+        <button class="thumb" type="button" data-i="${i}" aria-label="Show photo ${i + 1}">${src ? `<img src="${U.esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</button>`).join('');
+      this.dots.innerHTML = imgs.map(() => '<i></i>').join('');
+      this.rootEl.classList.toggle('is-single', n < 2);
+      this.track.scrollLeft = 0;
+
+      this.setIndex(0);
+      this.syncCTA();
+      this.observe();
+      this.layer.open(trigger);
+    },
+
+    /** Which slide is on screen? (one observer, only alive while the sheet is open) */
+    observe() {
+      if (this.io) this.io.disconnect();
+      if (!('IntersectionObserver' in window)) return;
+      this.io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) this.setIndex(+en.target.dataset.i); });
+      }, { root: this.track, threshold: 0.6 });
+      this.track.querySelectorAll('.gallery__slide').forEach((s) => this.io.observe(s));
+    },
+
+    teardown() { if (this.io) { this.io.disconnect(); this.io = null; } },
+
+    setIndex(i) {
+      this.index = i;
+      const n = Math.max(1, this.product.images.length);
+      this.count.textContent = `${i + 1}/${n}`;
+      [...this.dots.children].forEach((d, k) => d.classList.toggle('is-active', k === i));
+      [...this.thumbs.children].forEach((t, k) => {
+        t.classList.toggle('is-active', k === i);
+        if (k === i) {
+          t.setAttribute('aria-current', 'true');
+          this.thumbs.scrollTo({ left: Math.max(0, t.offsetLeft - (this.thumbs.clientWidth - t.offsetWidth) / 2), behavior: 'auto' });
+        } else t.removeAttribute('aria-current');
+      });
+    },
+
+    go(i) {
+      const n = this.product ? Math.max(1, this.product.images.length) : 1;
+      i = Math.max(0, Math.min(n - 1, i));
+      this.track.scrollTo({ left: i * this.track.clientWidth, behavior: U.smooth() });
+    },
+
+    toggleBag() {
+      const p = this.product;
+      if (!p || p.isSoldOut) return;
+      U.tap(this.addBtn);
+      if (Cart.has(p.id)) Cart.remove(p.id);
+      else { Cart.add(p); Toast.show('Added to your bag'); }
+    },
+
+    /** Status tag, price, and the add / in-bag state. */
+    syncCTA() {
+      const p = this.product;
+      if (!p || !this.rootEl) return;
+      const sold = p.isSoldOut, inBag = Cart.has(p.id);
+      this.status.textContent = sold ? 'SOLD OUT' : '1 OF 1';
+      this.status.className = 'tag tag--status ' + (sold ? 'tag--sold' : 'tag--one');
+      this.price.textContent = U.price(p.price);
+      this.price.classList.toggle('is-sold', sold);
+      this.addBtn.disabled = sold;
+      this.addBtn.classList.toggle('is-added', inBag);
+      this.addBtn.querySelector('.abtn__label').textContent = sold ? 'CLAIMED' : inBag ? 'IN BAG âœ“' : 'ADD TO BAG +';
+      this.bagBtn.hidden = !inBag;
+    },
+
+    /** Admin changed something while the sheet was open. */
+    onCatalogChange() {
+      if (!this.layer || !this.layer.isOpen) return;
+      const fresh = Shop.get(this.product.id);
+      if (!fresh) { this.layer.close(); return; }
+      this.product = fresh;
+      this.syncCTA();
+    },
+  };
+
+  /* ==========================================================
+     BAG  (slide-out drawer, live subtotal, WhatsApp checkout)
+     ========================================================== */
+  const Bag = {
+    layer: null,
+
+    init() {
+      const rootEl = $('#bag');
+      if (!rootEl) return;
+      this.rootEl = rootEl;
+      this.panel = rootEl.querySelector('.bag');
+      this.list = $('#bagList');
+      this.countEl = $('#bagCount');
+      this.totalEl = $('#bagTotal');
+      this.errEl = $('#bagErr');
+      this.f = { name: $('#bagName'), city: $('#bagCity'), ig: $('#bagIg') };
+
+      this.layer = Layers.create(rootEl);
+      U.imageFallback(this.list);
+
+      el.cartBtn.addEventListener('click', () => this.layer.open(el.cartBtn));
+
+      this.list.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove]');
+        if (!btn) return;
+        const idx = Cart.items.findIndex((p) => p.id === btn.dataset.remove);
+        Cart.remove(btn.dataset.remove);                        // fires cart:change â†’ re-render
+        const left = this.list.querySelectorAll('[data-remove]');
+        const next = left[idx] || left[idx - 1] || rootEl.querySelector('.x');
+        if (next) next.focus({ preventScroll: true });
+      });
+
+      $('#bagOrder').addEventListener('click', () => this.checkout('whatsapp'));
+      $('#bagCopy').addEventListener('click', () => this.checkout('copy'));
+      $('#bagClear').addEventListener('click', () => { Cart.clear(); Toast.show('Bag cleared'); });
+      $('#bagForm').addEventListener('submit', (e) => { e.preventDefault(); this.checkout('whatsapp'); });
+
+      // Remember delivery details on this device so repeat buyers don't retype them
+      const saved = Store.read(CONFIG.keys.customer, {});
+      this.f.name.value = saved.name || '';
+      this.f.city.value = saved.city || '';
+      this.f.ig.value = saved.ig || '';
+      Object.values(this.f).forEach((input) => input.addEventListener('input', () => {
+        input.removeAttribute('aria-invalid');
+        this.errEl.textContent = '';
+        Store.write(CONFIG.keys.customer, { name: this.f.name.value, city: this.f.city.value, ig: this.f.ig.value });
+      }));
+
+      document.addEventListener('cart:change', () => this.render());
+      this.render();
+    },
+
+    render() {
+      if (!this.list) return;
+      const items = Cart.items;
+      this.panel.classList.toggle('is-empty', items.length === 0);
+      this.countEl.textContent = items.length;
+      this.totalEl.textContent = U.price(Cart.total());
+      this.list.innerHTML = items.map((p) => `
+        <li class="bagitem">
+          <div class="bagitem__thumb">${p.images[0] ? `<img src="${U.esc(p.images[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</div>
+          <div>
+            <p class="bagitem__title">${U.esc(p.title)}</p>
+            <p class="bagitem__meta">SIZE ${U.esc(p.size)} â€¢ 1 OF 1</p>
+            <p class="bagitem__price">${U.price(p.price)}</p>
+          </div>
+          <button class="bagitem__remove" type="button" data-remove="${U.esc(p.id)}" aria-label="Remove ${U.esc(p.title)} from bag">Remove</button>
+        </li>`).join('');
+    },
+
+    customer() {
+      return {
+        name: this.f.name.value.trim().replace(/\s+/g, ' '),
+        city: this.f.city.value.trim().replace(/\s+/g, ' '),
+        ig: this.f.ig.value.trim().replace(/^@+/, '').replace(/[^\w.]/g, ''),
+      };
+    },
+
+    validate(c) {
+      const bad = [];
+      if (c.name.length < 2) bad.push(this.f.name);
+      if (c.city.length < 3) bad.push(this.f.city);
+      [this.f.name, this.f.city].forEach((input) => {
+        if (bad.includes(input)) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      });
+      this.errEl.textContent = bad.length ? 'Add your full name and delivery city / pincode so we can ship your order.' : '';
+      if (bad.length) bad[0].focus();
+      return bad.length === 0;
+    },
+
+    async checkout(mode) {
+      if (!Cart.items.length) return;
+      const c = this.customer();
+      if (!this.validate(c)) return;
+
+      if (mode === 'copy') {
+        const ok = await U.copy(Cart.message(c));
+        Toast.show(ok ? 'Order summary copied. Paste it in WhatsApp.' : 'Could not copy. Use the WhatsApp button instead.', 3200);
+        return;
+      }
+      // A real <a target=_blank> click is the most popup-blocker-proof way to open WhatsApp
+      const a = document.createElement('a');
+      a.href = Cart.whatsappURL(c);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a); a.click(); a.remove();
+      Toast.show('Opening WhatsApp. Hit send to place your order.', 3600);
+    },
+  };
+
+  /* ==========================================================
+     PHOTO  (client-side compression for Admin uploads)
+     Phone photos are 3â€“10 MB; localStorage holds ~5 MB. So each upload is decoded, scaled so the longest
+     edge is CONFIG.photoMaxSide, and re-encoded as a JPEG data URL (~60â€“150 KB) on a throw-away <canvas>.
+     ========================================================== */
+  const Photo = {
+    /** File â†’ drawable { source, w, h, done() }. Honours EXIF rotation so phone photos aren't sideways. */
+    async decode(file) {
+      if (window.createImageBitmap) {
+        try {
+          const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+          return { source: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close && bmp.close() };
+        } catch (_) { /* older Safari rejects the options bag â†’ use <img> */ }
+      }
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+        await (img.decode ? img.decode() : new Promise((res, rej) => { img.onload = res; img.onerror = rej; }));
+        return { source: img, w: img.naturalWidth, h: img.naturalHeight, done: () => URL.revokeObjectURL(url) };
+      } catch (err) { URL.revokeObjectURL(url); throw err; }
+    },
+
+    async compress(file) {
+      const d = await this.decode(file);
+      try {
+        if (!d.w || !d.h) throw new Error('empty image');
+        const scale = Math.min(1, CONFIG.photoMaxSide / Math.max(d.w, d.h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(d.w * scale);
+        canvas.height = Math.round(d.h * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';                                  // PNG transparency â†’ white instead of black JPEG
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(d.source, 0, 0, canvas.width, canvas.height);
+        const url = canvas.toDataURL('image/jpeg', CONFIG.photoQuality);
+        canvas.width = canvas.height = 0;                        // free the bitmap memory right away
+        return url;
+      } finally { d.done(); }
+    },
+  };
+
+  /* ==========================================================
+     ADMIN  (PIN-gated no-code inventory manager)
+     Add items (with photo uploads) Â· mark AVAILABLE / SOLD OUT Â· delete Â· export Â· reset.
+     NOTE: the PIN is a soft lock (it lives in this file). It keeps casual visitors out, nothing more.
+     NOTE: saved data lives in THIS browser's localStorage. Use Data â†’ "Copy JS snippet" to publish for everyone.
+     ========================================================== */
+  const Admin = {
+    layer: null,
+    unlocked: false,
+    photos: [],            // uploaded photos waiting in the add form (compressed data URLs)
+    armedId: null,         // inventory row whose Delete button is armed (two-tap delete)
+    armTimer: 0,
+    fails: 0, lockUntil: 0,
+
+    init() {
+      const rootEl = $('#admin');
+      if (!rootEl) return;
+      this.rootEl = rootEl;
+      const q = (s) => rootEl.querySelector(s);
+      Object.assign(this, {
+        gate: q('#adminGate'), pin: q('#adminPin'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
+        tabs: [...rootEl.querySelectorAll('.tab')],
+        panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData') },
+        form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'),
+        stockList: q('#stockList'), stockSum: q('#stockSum'),
+        stats: q('#dataStats'), meter: q('#dataMeter'), meterNote: q('#dataMeterNote'), snippetBox: q('#snippetBox'),
+      });
+      this.f = { title: q('#afTitle'), cat: q('#afCat'), price: q('#afPrice'), size: q('#afSize'), cond: q('#afCond'), fit: q('#afFit'), urls: q('#afUrls') };
+
+      this.layer = Layers.create(rootEl, { onOpen: () => this.sync() });
+      U.imageFallback(this.stockList);
+
+      // Triggers: footer credit + Ctrl/Cmd-free shortcut Ctrl + Shift + A
+      $('#adminTrigger').addEventListener('click', (e) => this.toggle(e.currentTarget));
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
+          e.preventDefault();
+          if (!root.classList.contains('is-loading')) this.toggle();
+        }
+      });
+
+      this.gate.addEventListener('submit', (e) => { e.preventDefault(); this.tryPin(); });
+      this.lockBtn.addEventListener('click', () => this.lock());
+      this.tabs.forEach((t) => t.addEventListener('click', () => this.showTab(t.dataset.tab)));
+
+      this.files.addEventListener('change', () => this.addFiles(this.files.files));
+      this.prev.addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-rm]'), mk = e.target.closest('[data-first]');
+        if (rm) this.photos.splice(+rm.dataset.rm, 1);
+        else if (mk) this.photos.unshift(this.photos.splice(+mk.dataset.first, 1)[0]);
+        else return;
+        this.renderPhotos();
+      });
+      this.form.addEventListener('submit', (e) => { e.preventDefault(); this.submitItem(); });
+
+      this.stockList.addEventListener('click', (e) => this.onStockClick(e));
+
+      $('#dlJson').addEventListener('click', () => this.exportJson());
+      $('#copyJs').addEventListener('click', () => this.copySnippet());
+      $('#dlPhotos').addEventListener('click', () => this.downloadPhotos());
+      this.armButton($('#resetData'), 'TAP AGAIN TO RESET', () => { Shop.reset(); Toast.show('Catalogue reset to the defaults in script.js'); });
+    },
+
+    /* ---------- open / lock ---------- */
+    toggle(trigger) { if (this.layer.isOpen) this.layer.close(); else this.layer.open(trigger); },
+
+    sync() {
+      let ok = false;
+      try { ok = sessionStorage.getItem('thriftuncle.admin') === '1'; } catch (_) { ok = false; }
+      this.unlocked = ok;
+      this.gate.hidden = ok;
+      this.consoleEl.hidden = !ok;
+      this.lockBtn.hidden = !ok;
+      this.pin.value = ''; this.gateErr.textContent = '';
+      if (ok) this.showTab(this.activeTab || 'add');
+    },
+
+    tryPin() {
+      const now = Date.now();
+      if (now < this.lockUntil) { this.gateErr.textContent = `Too many tries. Wait ${Math.ceil((this.lockUntil - now) / 1000)}s.`; return; }
+      if (this.pin.value.trim() === String(CONFIG.adminPin)) {
+        this.fails = 0;
+        try { sessionStorage.setItem('thriftuncle.admin', '1'); } catch (_) { /* session-only unlock is optional */ }
+        this.sync();
+        const first = this.tabs[0];
+        if (first) first.focus({ preventScroll: true });
+        return;
+      }
+      this.pin.value = '';
+      if (++this.fails >= 5) { this.fails = 0; this.lockUntil = now + 30000; this.gateErr.textContent = 'Too many tries. Locked for 30 seconds.'; }
+      else this.gateErr.textContent = 'Wrong PIN.';
+      if (!CONFIG.reducedMotion && this.gate.animate) {
+        this.gate.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
+      }
+      this.pin.focus();
+    },
+
+    lock() {
+      try { sessionStorage.removeItem('thriftuncle.admin'); } catch (_) { /* ignore */ }
+      this.sync();
+      this.pin.focus({ preventScroll: true });
+    },
+
+    showTab(name) {
+      this.activeTab = name;
+      this.tabs.forEach((t) => {
+        const on = t.dataset.tab === name;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+      });
+      Object.entries(this.panes).forEach(([k, pane]) => { pane.hidden = k !== name; });
+      if (name === 'stock') this.renderStock();
+      if (name === 'data') this.renderData();
+      const body = this.rootEl.querySelector('.console__body');
+      if (body) body.scrollTop = 0;
+    },
+
+    /** Called by Shop.refresh(): keep the open tab accurate. */
+    onCatalogChange() {
+      if (!this.layer || !this.layer.isOpen || !this.unlocked) return;
+      if (this.activeTab === 'stock') this.renderStock();
+      if (this.activeTab === 'data') this.renderData();
+    },
+
+    /* ---------- ADD ITEM ---------- */
+    async addFiles(fileList) {
+      const incoming = [...fileList].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name));
+      this.files.value = '';
+      if (!incoming.length) { this.say('Pick image files (JPG / PNG / WebP).'); return; }
+      const room = CONFIG.maxPhotos - this.photos.length;
+      if (room <= 0) { this.say(`Max ${CONFIG.maxPhotos} photos per item.`); return; }
+      const batch = incoming.slice(0, room);
+      let failed = 0;
+
+      this.busy.textContent = `Compressing ${batch.length} photo${batch.length === 1 ? '' : 's'}â€¦`;
+      for (const file of batch) {                                // one at a time = low memory on phones
+        try { this.photos.push(await Photo.compress(file)); } catch (_) { failed++; }
+        this.renderPhotos();
+      }
+      this.busy.textContent = '';
+      const notes = [];
+      if (incoming.length > batch.length) notes.push(`Only ${CONFIG.maxPhotos} photos allowed, extras skipped.`);
+      if (failed) notes.push(`${failed} photo${failed === 1 ? '' : 's'} could not be read. Try JPG or PNG.`);
+      this.say(notes.join(' '));
+    },
+
+    renderPhotos() {
+      this.prev.innerHTML = this.photos.map((src, i) => `
+        <li class="pphoto">
+          <img src="${U.esc(src)}" alt="Upload ${i + 1}">
+          ${i === 0 ? '<span class="pphoto__cover">COVER</span>' : `<button class="pphoto__mk" type="button" data-first="${i}">SET COVER</button>`}
+          <button class="pphoto__rm" type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">Ã—</button>
+        </li>`).join('');
+    },
+
+    say(text, ok = false) { this.msg.textContent = text; this.msg.classList.toggle('is-ok', ok); },
+
+    /** Pasted URLs / paths â†’ clean list. Only http(s), data:image and relative image paths are accepted. */
+    parseUrls(raw) {
+      return raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+        .filter((s) => /^(https?:\/\/\S+|data:image\/\S+|(?!\w+:)[\w\-./%()@+ ]+\.(jpe?g|png|webp|avif|gif)(\?\S*)?)$/i.test(s));
+    },
+
+    submitItem() {
+      const f = this.f;
+      const title = f.title.value.trim();
+      const price = Math.round(Number(f.price.value));
+      const size = f.size.value.trim();
+      const condition = f.cond.value.trim();
+      const urls = this.parseUrls(f.urls.value);
+      const images = [...this.photos, ...urls].slice(0, CONFIG.maxPhotos);
+
+      if (title.length < 3) return this.say('Add a title.'), f.title.focus();
+      if (!(price > 0)) return this.say('Add a price in â‚¹.'), f.price.focus();
+      if (!size) return this.say('Add a size.'), f.size.focus();
+      if (!condition) return this.say('Add a condition, e.g. 9/10.'), f.cond.focus();
+      if (!images.length) return this.say('Add at least one photo (upload or paste a URL / path).');
+
+      const product = Shop.normalize({ id: Shop.nextId(), title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), isSoldOut: false, images });
+      if (!Shop.add(product)) return this.say('Browser storage is full. Remove an item or some photos, or paste image paths instead of uploading.');
+
+      this.form.reset();
+      this.photos = [];
+      this.renderPhotos();
+      this.say(`Added â€œ${product.title}â€ to the drop. It's live on this device.`, true);
+      Toast.show('New piece added to the drop');
+    },
+
+    /* ---------- MANAGE ITEMS ---------- */
+    renderStock() {
+      const list = Shop.products;
+      const live = list.filter((p) => !p.isSoldOut).length;
+      this.stockSum.textContent = list.length ? `${list.length} PIECES â€¢ ${live} AVAILABLE â€¢ ${list.length - live} SOLD OUT` : '';
+      if (!list.length) { this.stockList.innerHTML = '<li class="stock__empty">No items yet. Add your first piece.</li>'; return; }
+      this.stockList.innerHTML = list.map((p) => `
+        <li class="stock__item" data-id="${U.esc(p.id)}">
+          <div class="stock__thumb">${p.images[0] ? `<img src="${U.esc(p.images[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</div>
+          <div>
+            <p class="stock__title">${U.esc(p.title)}</p>
+            <p class="stock__meta">${U.price(p.price)} â€¢ SIZE ${U.esc(p.size)} â€¢ ${p.category.toUpperCase()} â€¢ ${p.images.length} PHOTO${p.images.length === 1 ? '' : 'S'}</p>
+          </div>
+          <div class="stock__acts">
+            <div class="seg" role="group" aria-label="Status for ${U.esc(p.title)}">
+              <button type="button" data-set="live" aria-pressed="${!p.isSoldOut}"><span>AVAILABLE (1 OF 1)</span></button>
+              <button type="button" data-set="sold" aria-pressed="${p.isSoldOut}"><span>SOLD OUT</span></button>
+            </div>
+            <button class="stock__del${this.armedId === p.id ? ' is-armed' : ''}" type="button" data-del>${this.armedId === p.id ? 'CONFIRM?' : 'DELETE'}</button>
+          </div>
+        </li>`).join('');
+    },
+
+    onStockClick(e) {
+      const row = e.target.closest('.stock__item');
+      if (!row) return;
+      const id = row.dataset.id;
+      const set = e.target.closest('[data-set]');
+      if (set) {
+        const sold = set.dataset.set === 'sold';
+        const p = Shop.get(id);
+        if (!p || p.isSoldOut === sold) return;
+        if (!Shop.setSold(id, sold)) Toast.show('Could not save. Browser storage is full.');
+        else Toast.show(sold ? 'Marked SOLD OUT' : 'Back to AVAILABLE (1 of 1)');
+        return;
+      }
+      if (e.target.closest('[data-del]')) {
+        clearTimeout(this.armTimer);
+        if (this.armedId === id) {                                // second tap â†’ really delete
+          this.armedId = null;
+          if (Shop.remove(id)) Toast.show('Item deleted'); else Toast.show('Could not save. Browser storage is full.');
+          return;
+        }
+        this.armedId = id;                                        // first tap â†’ arm for 3 s
+        this.renderStock();
+        this.armTimer = setTimeout(() => { this.armedId = null; this.renderStock(); }, 3000);
+      }
+    },
+
+    /* ---------- DATA / EXPORT ---------- */
+    renderData() {
+      const list = Shop.products;
+      const live = list.filter((p) => !p.isSoldOut).length;
+      this.stats.innerHTML = `<div><b>${list.length}</b><span>PIECES</span></div><div><b>${live}</b><span>AVAILABLE</span></div><div><b>${list.length - live}</b><span>SOLD OUT</span></div>`;
+
+      const used = Store.size(CONFIG.keys.products);
+      const pct = Math.min(1, used / 4800000);                    // â‰ˆ 5M characters is the common localStorage ceiling
+      this.meter.style.transform = `scale3d(${pct}, 1, 1)`;
+      const embedded = this.portable().files.length;
+      const hasSaved = Store.read(CONFIG.keys.products, null) !== null;
+      this.meterNote.textContent = `${hasSaved ? `Browser storage: ~${Math.round(used / 1024)} KB used (${Math.round(pct * 100)}% of the limit).` : 'Showing the default catalogue from script.js (nothing saved yet).'} ${embedded} uploaded photo${embedded === 1 ? '' : 's'}.`;
+      $('#dlPhotos').disabled = embedded === 0;
+      this.snippetBox.value = this.snippet();
+    },
+
+    /** Export-ready list: uploaded (data URL) photos are swapped for `images/<id>-<n>.jpg` paths + returned as files to save. */
+    portable() {
+      const files = [];
+      const list = Shop.products.map((p) => ({
+        ...p,
+        images: p.images.map((src, i) => {
+          if (!src.startsWith('data:')) return src;
+          const name = `${p.id}-${i + 1}.jpg`;
+          files.push({ name, dataUrl: src });
+          return `images/${name}`;
+        }),
+      }));
+      return { list, files };
+    },
+
+    snippet() {
+      const { list } = this.portable();
+      const j = (v) => JSON.stringify(v);
+      const body = list.map((p) =>
+`      { id: ${j(p.id)}, title: ${j(p.title)}, category: ${j(p.category)}, price: ${p.price}, size: ${j(p.size)}, condition: ${j(p.condition)}, isSoldOut: ${p.isSoldOut},
+        fit: ${j(p.fit)},
+        images: [
+${p.images.map((s) => `          ${j(s)},`).join('\n')}
+        ] },`).join('\n');
+      return `    products: [\n${body}\n    ],`;
+    },
+
+    exportJson() {
+      U.download('products.json', JSON.stringify(Shop.products, null, 2), 'application/json');
+      Toast.show('products.json downloaded (full backup incl. uploaded photos)');
+    },
+
+    async copySnippet() {
+      const ok = await U.copy(this.snippet());
+      if (!ok) { this.snippetBox.focus(); this.snippetBox.select(); }
+      Toast.show(ok ? 'JS snippet copied. Paste it over products: [ â€¦ ], in script.js' : 'Copy blocked. The snippet is selected, copy it manually.', 3600);
+    },
+
+    async downloadPhotos() {
+      const { files } = this.portable();
+      if (!files.length) return;
+      Toast.show(`Downloading ${files.length} photo${files.length === 1 ? '' : 's'}. Put them in an images/ folder.`, 4200);
+      for (const f of files) {
+        const blob = await (await fetch(f.dataUrl)).blob();
+        U.download(f.name, blob);
+        await new Promise((r) => setTimeout(r, 350));            // spaced out so browsers allow multiple downloads
+      }
+    },
+
+    /** Two-tap confirm for destructive buttons. */
+    armButton(btn, armedText, action) {
+      const label = btn.querySelector('.abtn__label');
+      const original = label.textContent;
+      let timer = 0;
+      const disarm = () => { btn.classList.remove('is-armed'); label.textContent = original; btn.dataset.armed = ''; };
+      btn.addEventListener('click', () => {
+        if (btn.dataset.armed) { clearTimeout(timer); disarm(); action(); return; }
+        btn.dataset.armed = '1';
+        btn.classList.add('is-armed');
+        label.textContent = armedText;
+        timer = setTimeout(disarm, 3000);
+      });
+    },
+  };
+
+  window.ThriftUncle = { CONFIG, Cart, Shop, QuickView, Bag, Admin };   // handy for the console / future milestones
+
+  /* ==========================================================
+     BOOT
+     ========================================================== */
+  function boot() {
+    Cart.setCount(0);
+    Layers.init();
+    Shop.init();                       // grid renders even if GSAP fails to load
+    Cart.restore();                    // bag survives a page refresh
+    QuickView.init();
+    Bag.init();
+    Admin.init();
+
+    if (!window.gsap) { Intro.skip(); return; }
+
+    Intro.bindTilt();
+    el.replay.addEventListener('click', () => Intro.play());
+
+    // Reduced-motion users skip the auto intro on first load (Replay still works)
+    if (CONFIG.reducedMotion) Intro.skip(); else Intro.play();
+  }
+
+  // Wait for fonts + logo so the first frame of the flip is never blank
+  const ready = Promise.all([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    el.brandLogo.decode ? el.brandLogo.decode().catch(() => {}) : Promise.resolve(),
+  ]);
+  const safety = new Promise((r) => setTimeout(r, 1500));   // never block longer than 1.5s
+  Promise.race([ready, safety]).then(boot);
+})();
+

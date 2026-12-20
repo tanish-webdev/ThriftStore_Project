@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" class="is-loading">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport-fit=cover lets the layout use the full notch-safe screen on phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070709">
+  <title>Thrift Uncle — Buy • Wear • Repeat</title>
+  <meta name="description" content="Thrift Uncle: a 1 of 1 curated archive of rare vintage and heavy streetwear from India. No restocks. Direct WhatsApp checkout.">
+
+  <!-- Fonts: blackletter for brand moments, Syne for loud headlines, Space Grotesk for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       1. PRELOADER  (3D medallion reveal)
+       Structure:  loader > curtains (L/R) + ui > stage > dock > tilt > medal
+         dock  = moves/scales the medal into the header at the end
+         tilt  = pointer-driven 3D tilt
+         medal = intro flip animation + all visual layers
+       ===================================================== -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__curtain loader__curtain--left"></div>
+    <div class="loader__curtain loader__curtain--right"></div>
+
+    <div class="loader__ui">
+      <div class="loader__stage">
+        <div class="dock" id="dock">
+          <div class="tilt" id="tilt">
+            <div class="medal" id="medal">
+              <span class="medal__glow"></span>
+              <!-- Edge layers stacked in Z = coin thickness. Deepest one is the chrome "back" of the coin -->
+              <span class="medal__edge" style="--i:1"></span>
+              <span class="medal__edge" style="--i:2"></span>
+              <span class="medal__edge" style="--i:3"></span>
+              <span class="medal__edge" style="--i:4"></span>
+              <span class="medal__edge" style="--i:5"></span>
+              <span class="medal__edge" style="--i:6"></span>
+              <span class="medal__edge medal__edge--back" style="--i:7"></span>
+              <img class="medal__face" src="logo.png" alt="" draggable="false">
+              <span class="medal__rim"></span>
+              <span class="medal__sheen"><i class="sheen__bar" id="sheenBar"></i><i class="glare" id="glare"></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loader__meter" id="loaderMeter">
+        <div class="loader__percent"><span id="percent">0</span><small>%</small></div>
+        <div class="loader__line"><i id="lineFill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replay Intro: tiny corner button for testing / screen recording -->
+  <button class="replay" id="replay" type="button" aria-label="Replay intro">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+    </svg>
+  </button>
+
+  <!-- =====================================================
+       2. NAVBAR  (sticky, glass)
+       ===================================================== -->
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="Thrift Uncle home">
+      <img class="brand__logo" id="brandLogo" src="logo.png" alt="" width="36" height="36">
+      <span class="brand__name" data-reveal>Thrift Uncle</span>
+    </a>
+
+    <!-- Cart: badge is updated from script.js; click opens the slide-out Bag drawer (#bag) -->
+    <button class="cart" id="cartBtn" type="button" aria-label="Open cart, 0 items" aria-haspopup="dialog" data-reveal>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/>
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>
+      </svg>
+      <span class="cart__badge" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <!-- =====================================================
+       3. HERO
+       ===================================================== -->
+  <section class="hero" id="top">
+    <div class="hero__spot" aria-hidden="true"></div>
+    <img class="hero__sigil" src="logo.png" alt="" aria-hidden="true" draggable="false">
+
+    <div class="hero__inner">
+      <p class="badge" data-reveal><i class="star"></i>1 OF 1 CURATED ARCHIVE • INDIA</p>
+
+      <h1 class="hero__title">
+        <span class="line line--chrome" data-reveal><span class="w">RARE</span> <span class="w">STREETWEAR.</span></span>
+        <span class="line line--outline" data-reveal><span class="w">ZERO</span> <span class="w">RESTOCKS.</span></span>
+      </h1>
+
+      <p class="hero__sub" data-reveal>Handpicked vintage &amp; heavy streetwear pieces. Buy • Wear • Repeat.</p>
+
+      <div class="hero__actions" data-reveal>
+        <a class="btn" href="#archive"><span class="btn__label">EXPLORE THE DROP</span></a>
+        <a class="scroll-cue" href="#archive">SCROLL TO ARCHIVE <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+
+    <!-- Marquee ticker (pure CSS, transform-only) -->
+    <div class="ticker" aria-label="1 of 1 pieces, direct WhatsApp checkout, no restocks, Thrift Uncle archive" data-reveal>
+      <div class="ticker__track" aria-hidden="true">
+        <div class="ticker__group">
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+        </div>
+        <div class="ticker__group">
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+          <span>1 OF 1 PIECES</span><i class="star"></i><span>DIRECT WHATSAPP CHECKOUT</span><i class="star"></i><span>NO RESTOCKS</span><i class="star"></i><span>THRIFT UNCLE ARCHIVE</span><i class="star"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       4. ARCHIVE  (header + filters + product grid)
+       - #productGrid is filled by Shop.render() in script.js
+         (catalogue = Shop.products, overridden by the Admin panel via localStorage)
+       ===================================================== -->
+  <main class="archive" id="archive">
+    <header class="archive__head">
+      <h2 class="archive__title"><span class="chrome-text">THE DROP</span> <span class="archive__slash">//</span> <span class="chrome-text">ARCHIVE</span></h2>
+      <div class="archive__sub">
+        <p class="archive__tag">Once it's gone, it's gone.</p>
+        <p class="archive__count" aria-live="polite"><b id="archiveCount">00</b> PIECES</p>
+      </div>
+    </header>
+
+    <!-- Sticky, horizontally scrollable category pills -->
+    <nav class="filters" id="filters" aria-label="Filter the archive">
+      <div class="filters__scroll">
+        <button class="pill is-active" type="button" data-filter="all" aria-pressed="true"><span>ALL</span></button>
+        <button class="pill" type="button" data-filter="jackets" aria-pressed="false"><span>JACKETS</span></button>
+        <button class="pill" type="button" data-filter="tees" aria-pressed="false"><span>TEES</span></button>
+        <button class="pill" type="button" data-filter="hoodies" aria-pressed="false"><span>HOODIES</span></button>
+        <button class="pill" type="button" data-filter="bottoms" aria-pressed="false"><span>BOTTOMS</span></button>
+      </div>
+    </nav>
+
+    <div class="grid" id="productGrid"></div>
+    <p class="grid__empty" id="gridEmpty" hidden>Nothing in this section right now.<br>The next drop is coming.</p>
+  </main>
+
+  <!-- =====================================================
+       5. FOOTER  ("Crafted by ByteKid" doubles as the hidden Admin trigger)
+       ===================================================== -->
+  <footer class="foot">
+    <p class="foot__brand">THRIFT UNCLE © 2026 • BUY • WEAR • REPEAT</p>
+    <button class="foot__credit" id="adminTrigger" type="button">Crafted by ByteKid</button>
+  </footer>
+
+  <!-- =====================================================
+       6. QUICK-VIEW  (bottom sheet on phones, centred modal on desktop)
+       Gallery = native CSS scroll-snap (swipe) + thumbs + arrows. Filled by QuickView in script.js
+       ===================================================== -->
+  <div class="layer layer--sheet" id="quickView" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <section class="panel panel--sheet qv" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button class="x" type="button" data-close aria-label="Close quick view">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <div class="qv__scroll">
+        <div class="qv__media">
+          <div class="gallery">
+            <div class="gallery__track" id="qvTrack" tabindex="0" aria-label="Product photos. Swipe or use arrow keys to browse."></div>
+            <span class="tag tag--status" id="qvStatus"></span>
+            <span class="tag tag--count" id="qvCount"></span>
+            <button class="gallery__nav gallery__nav--prev" id="qvPrev" type="button" aria-label="Previous photo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="gallery__nav gallery__nav--next" id="qvNext" type="button" aria-label="Next photo">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="gallery__dots" id="qvDots" aria-hidden="true"></div>
+          </div>
+          <div class="thumbs" id="qvThumbs"></div>
+        </div>
+
+        <div class="qv__info">
+          <p class="qv__eyebrow" id="qvEyebrow"></p>
+          <h2 class="qv__title" id="qvTitle"></h2>
+          <dl class="specs">
+            <div><dt>SIZE</dt><dd id="qvSize"></dd></div>
+            <div><dt>CONDITION</dt><dd id="qvCond"></dd></div>
+            <div><dt>TYPE</dt><dd id="qvCat"></dd></div>
+          </dl>
+          <div class="fit">
+            <h3 class="fit__label">FIT &amp; MEASUREMENTS</h3>
+            <p id="qvFit"></p>
+          </div>
+          <p class="qv__note">1 of 1. Once it's gone, it's gone. Checkout is direct on WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="qv__cta">
+        <div class="qv__price" id="qvPrice"></div>
+        <div class="qv__btns">
+          <button class="abtn abtn--lg abtn--solid" id="qvAdd" type="button"><span class="abtn__label">ADD TO BAG +</span></button>
+          <button class="abtn abtn--lg" id="qvBag" type="button" hidden><span class="abtn__label">VIEW BAG</span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =====================================================
+       7. YOUR BAG  (slide-out drawer + WhatsApp checkout)
+       ===================================================== -->
+  <div class="layer layer--right" id="bag" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <aside class="panel panel--right bag is-empty" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="bagTitle">YOUR BAG <small><b id="bagCount">0</b> PIECES</small></h2>
+        <button class="x" type="button" data-close aria-label="Close bag">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <div class="bag__scroll">
+        <div class="bag__empty">
+          <p class="bag__empty-title">Your bag is empty.</p>
+          <p>Every piece here is 1 of 1. Grab it before someone else does.</p>
+          <button class="abtn abtn--lg" type="button" data-close><span class="abtn__label">BROWSE THE DROP</span></button>
+        </div>
+
+        <ul class="bag__list" id="bagList"></ul>
+
+        <form class="bag__form" id="bagForm" novalidate autocomplete="on">
+          <h3 class="bag__sub">DELIVERY DETAILS</h3>
+          <label class="field">
+            <span class="field__label">FULL NAME</span>
+            <input class="input" id="bagName" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="60" required>
+          </label>
+          <label class="field">
+            <span class="field__label">DELIVERY CITY / PINCODE</span>
+            <input class="input" id="bagCity" name="city" type="text" autocomplete="off" placeholder="e.g. Bareilly / 243001" maxlength="60" required>
+          </label>
+          <label class="field">
+            <span class="field__label">INSTAGRAM HANDLE <i>(OPTIONAL)</i></span>
+            <input class="input" id="bagIg" name="ig" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" maxlength="40">
+          </label>
+        </form>
+      </div>
+
+      <footer class="bag__foot">
+        <div class="bag__total">
+          <span>SUBTOTAL</span>
+          <b id="bagTotal">₹0</b>
+        </div>
+        <p class="bag__err" id="bagErr" role="alert"></p>
+        <button class="btn btn--block" id="bagOrder" type="button"><span class="btn__label">ORDER ON WHATSAPP ↗</span></button>
+        <div class="bag__sec">
+          <button class="abtn abtn--lg" id="bagCopy" type="button"><span class="abtn__label">COPY ORDER SUMMARY</span></button>
+          <button class="linkbtn" id="bagClear" type="button">Clear bag</button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- =====================================================
+       8. ADMIN  (PIN-gated no-code inventory manager)
+       Trigger: footer credit or Ctrl + Shift + A.  PIN lives in CONFIG.adminPin (script.js)
+       ===================================================== -->
+  <div class="layer layer--right layer--admin" id="admin" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <aside class="panel panel--right panel--wide" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="adminTitle">THRIFT UNCLE <small>ADMIN</small></h2>
+        <div class="panel__tools">
+          <button class="linkbtn" id="adminLock" type="button" hidden>Lock</button>
+          <button class="x" type="button" data-close aria-label="Close admin">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- PIN gate -->
+      <form class="gate" id="adminGate" autocomplete="off" novalidate>
+        <p class="gate__title">Store owner access</p>
+        <p class="gate__hint">Enter your PIN to manage the drop.</p>
+        <input class="input gate__input" id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="Admin PIN" data-autofocus>
+        <p class="gate__err" id="gateErr" role="alert"></p>
+        <button class="btn btn--block" type="submit"><span class="btn__label">UNLOCK</span></button>
+      </form>
+
+      <!-- Console (shown after unlock) -->
+      <div class="console" id="adminConsole" hidden>
+        <div class="tabs" role="tablist" aria-label="Admin sections">
+          <button class="tab is-active" type="button" role="tab" id="tabBtnAdd"   data-tab="add"   aria-selected="true"  aria-controls="tabAdd" data-autofocus>ADD ITEM</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnStock" data-tab="stock" aria-selected="false" aria-controls="tabStock">INVENTORY</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnData"  data-tab="data"  aria-selected="false" aria-controls="tabData">DATA</button>
+        </div>
+
+        <div class="console__body">
+          <!-- TAB: Add item -->
+          <section id="tabAdd" role="tabpanel" aria-labelledby="tabBtnAdd">
+            <form class="aform" id="addForm" novalidate>
+              <label class="field">
+                <span class="field__label">TITLE</span>
+                <input class="input" id="afTitle" type="text" maxlength="70" placeholder="e.g. Vintage Carhartt Work Jacket" required>
+              </label>
+              <div class="row2">
+                <label class="field">
+                  <span class="field__label">CATEGORY</span>
+                  <select class="input" id="afCat">
+                    <option value="jackets">Jackets</option>
+                    <option value="tees">Tees</option>
+                    <option value="hoodies">Hoodies</option>
+                    <option value="bottoms">Bottoms</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field__label">PRICE (₹)</span>
+                  <input class="input" id="afPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="2499" required>
+                </label>
+              </div>
+              <div class="row2">
+                <label class="field">
+                  <span class="field__label">SIZE</span>
+                  <input class="input" id="afSize" type="text" list="sizeList" maxlength="10" placeholder="L" required>
+                  <datalist id="sizeList"><option value="XS"><option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL"><option value="28"><option value="30"><option value="32"><option value="34"><option value="36"></datalist>
+                </label>
+                <label class="field">
+                  <span class="field__label">CONDITION</span>
+                  <input class="input" id="afCond" type="text" maxlength="12" placeholder="9/10" required>
+                </label>
+              </div>
+              <label class="field">
+                <span class="field__label">FIT / MEASUREMENTS <i>(OPTIONAL)</i></span>
+                <textarea class="input" id="afFit" rows="3" maxlength="220" placeholder="e.g. Boxy fit. Pit-to-pit 23&quot;, length 28&quot;."></textarea>
+              </label>
+
+              <div class="field">
+                <span class="field__label">PHOTOS <i>(FIRST ONE IS THE COVER, MAX 6)</i></span>
+                <label class="drop" for="afFiles">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>
+                  <span>Tap to upload from gallery / camera</span>
+                  <small id="afBusy" role="status"></small>
+                </label>
+                <input class="sr-only" id="afFiles" type="file" accept="image/*" multiple>
+                <ul class="pphotos" id="afPrev"></ul>
+              </div>
+
+              <label class="field">
+                <span class="field__label">OR PASTE IMAGE URLS / PATHS <i>(ONE PER LINE)</i></span>
+                <textarea class="input" id="afUrls" rows="3" spellcheck="false" placeholder="images/jacket-front.jpg&#10;images/jacket-back.jpg"></textarea>
+              </label>
+
+              <p class="aform__msg" id="addMsg" role="status"></p>
+              <button class="btn btn--block" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
+            </form>
+          </section>
+
+          <!-- TAB: Manage inventory -->
+          <section id="tabStock" role="tabpanel" aria-labelledby="tabBtnStock" hidden>
+            <p class="stock__sum" id="stockSum"></p>
+            <ul class="stock" id="stockList"></ul>
+          </section>
+
+          <!-- TAB: Data / export -->
+          <section id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
+            <div class="stats" id="dataStats"></div>
+            <div class="meter" aria-hidden="true"><i id="dataMeter"></i></div>
+            <p class="data__note" id="dataMeterNote"></p>
+
+            <div class="data__btns">
+              <button class="abtn abtn--lg abtn--solid" id="dlJson" type="button"><span class="abtn__label">DOWNLOAD products.json</span></button>
+              <button class="abtn abtn--lg" id="copyJs" type="button"><span class="abtn__label">COPY JS SNIPPET</span></button>
+              <button class="abtn abtn--lg" id="dlPhotos" type="button"><span class="abtn__label">DOWNLOAD UPLOADED PHOTOS</span></button>
+              <button class="abtn abtn--lg abtn--danger" id="resetData" type="button"><span class="abtn__label">RESET TO DEFAULT CATALOGUE</span></button>
+            </div>
+
+            <label class="field">
+              <span class="field__label">JS SNIPPET PREVIEW</span>
+              <textarea class="input input--code" id="snippetBox" rows="9" readonly spellcheck="false"></textarea>
+            </label>
+
+            <div class="howto">
+              <h3 class="fit__label">MAKING CHANGES PERMANENT</h3>
+              <p>Admin edits are saved in <b>this browser only</b>. Visitors on other phones see the catalogue that is written in <code>script.js</code>.</p>
+              <ol>
+                <li>Tap <b>Copy JS snippet</b> and replace the whole <code>products: [ … ],</code> block inside <code>Shop</code> in <code>script.js</code>.</li>
+                <li>Tap <b>Download uploaded photos</b> and drop those files into an <code>images/</code> folder next to <code>index.html</code>.</li>
+                <li>Redeploy, then tap <b>Reset to default catalogue</b> here so this browser reads the new file.</li>
+              </ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast (polite live region) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- GSAP core from CDN (pinned version). If it fails to load, script.js skips the intro gracefully -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
