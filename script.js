@@ -1,8 +1,10 @@
 /* ==========================================================
-   THRIFT UNCLE — script.js  (Milestone 1 + 2 + 3)
-   Modules:  CONFIG · DOM · Intro (preloader) · Util/Store/Toast/Layers (shared) · Cart · Shop (catalogue + grid)
-             · QuickView (photo gallery) · Bag (drawer + WhatsApp checkout) · Photo (canvas compressor)
-             · Admin (PIN-gated inventory manager) · Boot
+   THRIFT UNCLE — script.js  (Milestone 1 + 2 + 3 + 4)
+   Modules:  CONFIG · DOM · Intro (preloader) · Util/Store/Toast/Layers (shared) · Cloud (Supabase) · Cart
+             · Shop (catalogue + grid) · QuickView (photo gallery) · Bag (drawer + WhatsApp checkout)
+             · Photo (canvas compressor) · Admin (PIN-gated inventory manager + cloud status) · Boot
+   Dual-mode engine:  Supabase keys filled in → LIVE cloud catalogue + cloud photo storage
+                      keys left blank        → LOCAL PREVIEW (localStorage + the seed catalogue below)
    Everything animated is transform/opacity only → GPU friendly.
    ========================================================== */
 
@@ -12,21 +14,32 @@
   /* ---------- CONFIG ---------- */
   const CONFIG = {
     // ▼▼▼ EDIT THESE ▼▼▼ ------------------------------------------------------
-    whatsappNumber: '919999999999',   // country code + number, digits only (91 = India). Swap in your friend's number here.
-    adminPin: '1234',                 // PIN for the hidden Admin panel. Change it! (see note in the reply: this is a soft lock)
+    whatsappNumber: '918979460628',   // country code + number, digits only (91 = India). Swap in your friend's number here.
+    adminPin: '1234',                 // PIN for the hidden Admin panel. Change it! (soft lock, see README → Security)
+
+    // ☁ SUPABASE CLOUD SYNC — paste both values from Supabase → Project Settings → API.
+    //   Leave BOTH blank to run in Local Preview Mode (nothing breaks, edits stay on this device only).
+    supabaseUrl: 'https://alltqhpxlishuuvoezdb.supabase.co',                  // Project URL, e.g. 'https://abcdxyz.supabase.co'
+    supabaseAnonKey: 'sb_publishable_FWC0Jy-pqEZbGF_UM9lMkQ_9hcRa8AO',              // "anon public" key (safe to ship in the browser; never paste the service_role key!)
+    storageBucket: 'product-images',  // Storage bucket for uploaded photos (must be PUBLIC, see README)
     // ▲▲▲ EDIT THESE ▲▲▲ ------------------------------------------------------
+
+    supabaseTable: 'products',  // table name used by the cloud catalogue
+    syncStaleMs: 60000,         // when a customer returns to the tab after this long, quietly re-check the cloud
 
     loadDuration: 3.4,          // seconds for the 0 → 100% counter
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 
-    // Admin photo uploads are shrunk on a <canvas> so localStorage (≈5 MB) isn't bloated
+    // Admin photo uploads are shrunk on a <canvas> before they are stored (cloud) or saved (localStorage ≈5 MB)
     maxPhotos: 6,               // per item
     photoMaxSide: 900,          // px, longest edge
-    photoQuality: 0.7,          // JPEG quality 0–1
+    photoQuality: 0.7,          // JPEG quality 0–1 in Local Preview Mode (keeps localStorage small)
+    photoQualityCloud: 0.82,    // JPEG quality 0–1 when uploading to Supabase Storage
 
     // localStorage keys (bump the suffix if the product shape ever changes)
     keys: {
       products: 'thriftuncle.products.v1',
+      cloudCache: 'thriftuncle.cloudcache.v1',   // last good copy of the cloud catalogue (instant first paint + offline)
       cart: 'thriftuncle.cart.v1',
       customer: 'thriftuncle.customer.v1',
     },
@@ -341,6 +354,135 @@
   };
 
   /* ==========================================================
+     CLOUD  (Supabase: products table + public image bucket)
+     - Cloud.enabled  → both keys are filled in CONFIG.
+     - Cloud.status   → 'local' (no keys) · 'live' (last request worked) · 'offline' (keys set, but unreachable).
+     - Every call returns { ok, data } or { ok:false, msg } with a human-readable message, so the UI never has to
+       deal with raw errors. Nothing here ever throws.
+     - Table columns:  id · title · category · price · size · condition · fit · images (jsonb) · is_sold_out · created_at
+     ========================================================== */
+  const Cloud = {
+    enabled: false,
+    sb: null,
+    status: 'local',
+    lastSync: null,
+    channel: null,
+
+    init() {
+      const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
+      const key = String(CONFIG.supabaseAnonKey || '').trim();
+      this.enabled = /^https?:\/\//i.test(url) && key.length > 0;
+      if (!this.enabled) return;                                   // blank keys → Local Preview Mode
+      this.status = 'offline';                                     // until the first request succeeds
+      try {
+        this.sb = window.supabase.createClient(url, key, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },   // public store: no login sessions
+        });
+      } catch (err) { console.warn('[Thrift Uncle] Supabase could not start:', err); }
+    },
+
+    /* ----- plumbing ----- */
+    timeout(promise, ms = 12000) {
+      let t;
+      const clock = new Promise((_, rej) => { t = setTimeout(() => rej(new Error('Timed out. Check your connection.')), ms); });
+      return Promise.race([promise, clock]).finally(() => clearTimeout(t));
+    },
+
+    /** Run one Supabase request safely. `task` receives the client and returns a { data, error } thenable. */
+    async call(task, ms) {
+      if (!this.sb) return { ok: false, msg: 'Cloud library did not load. Check your internet and refresh the page.' };
+      try {
+        const { data, error } = await this.timeout(task(this.sb), ms);
+        if (error) throw error;
+        return { ok: true, data };
+      } catch (err) {
+        console.warn('[Thrift Uncle] cloud error:', err);
+        return { ok: false, msg: this.explain(err) };
+      }
+    },
+
+    /** Turn Supabase / network errors into one plain sentence for the owner. */
+    explain(err) {
+      const m = String((err && err.message) || err || '');
+      const code = String((err && (err.code || err.statusCode)) || '');
+      if (code === '23505') return 'That item ID already exists. Refresh the catalogue and try again.';
+      if (/row-level security|violates row|permission denied|not authorized|unauthorized/i.test(m) || ['42501', '401', '403'].includes(code))
+        return 'Supabase blocked this change. Re-run the SQL from README step 3 (and step 4 for photos).';
+      if (/bucket not found/i.test(m)) return `Storage bucket "${CONFIG.storageBucket}" was not found. Create it in Supabase (README step 4).`;
+      if (/does not exist|could not find the table|schema cache/i.test(m)) return `The "${CONFIG.supabaseTable}" table was not found. Run the SQL from README step 3.`;
+      if (/failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'Could not reach the cloud. Check your internet and try again.';
+      return 'Cloud error: ' + (m || 'unknown');
+    },
+
+    /* ----- row mapping (JS camelCase ↔ SQL snake_case) ----- */
+    toRow(p) {
+      return { id: p.id, title: p.title, category: p.category, price: p.price, size: p.size, condition: p.condition, fit: p.fit, images: p.images, is_sold_out: !!p.isSoldOut };
+    },
+    fromRow(r) {
+      return { id: r.id, title: r.title, category: r.category, price: r.price, size: r.size, condition: r.condition, fit: r.fit, images: r.images, isSoldOut: !!r.is_sold_out };
+    },
+
+    /* ----- products table ----- */
+    fetchAll() {
+      return this.call((sb) => sb.from(CONFIG.supabaseTable).select('*').order('created_at', { ascending: false }));
+    },
+    async insert(product) {
+      const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).insert(this.toRow(product)).select('id'));
+      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Supabase blocked this change. Re-run the SQL from README step 3.' } : r;
+    },
+    /** Bulk insert (seeding). created_at is staggered so the cloud order matches the order of the list. */
+    insertMany(list) {
+      const base = Date.now();
+      const rows = list.map((p, i) => ({ ...this.toRow(p), created_at: new Date(base - i * 1000).toISOString() }));
+      return this.call((sb) => sb.from(CONFIG.supabaseTable).insert(rows).select('id'));
+    },
+    async update(id, patch) {
+      // .select() lets us notice a silent RLS block (0 rows changed, no error)
+      const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).update(patch).eq('id', id).select('id'));
+      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Nothing was updated. The item may be gone, or Supabase blocked it (README step 3).' } : r;
+    },
+    async remove(product) {
+      const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).delete().eq('id', product.id).select('id'));
+      if (!r.ok) return r;
+      if (!(r.data && r.data.length)) return { ok: false, msg: 'Nothing was deleted. Supabase blocked it (README step 3).' };
+      this.removeFiles(product.images);                            // best-effort photo clean-up, never blocks
+      return r;
+    },
+
+    /* ----- photo storage ----- */
+    pathFromUrl(url) {
+      const marker = `/storage/v1/object/public/${CONFIG.storageBucket}/`;
+      const i = String(url).indexOf(marker);
+      if (i < 0) return null;                                      // Unsplash / pasted links are not ours to delete
+      try { return decodeURIComponent(url.slice(i + marker.length).split('?')[0]); } catch (_) { return null; }
+    },
+    removeFiles(urls) {
+      const paths = (urls || []).map((u) => this.pathFromUrl(u)).filter(Boolean);
+      if (!paths.length) return Promise.resolve();
+      return this.call((sb) => sb.storage.from(CONFIG.storageBucket).remove(paths)).then(() => {});
+    },
+    /** Upload one compressed JPEG blob → { ok, url } (permanent public URL). */
+    async uploadPhoto(productId, blob, n) {
+      const path = `${productId}/${Date.now().toString(36)}-${n + 1}.jpg`;
+      const r = await this.call((sb) => sb.storage.from(CONFIG.storageBucket)
+        .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }), 60000);
+      if (!r.ok) return r;
+      const { data } = this.sb.storage.from(CONFIG.storageBucket).getPublicUrl(path);
+      return { ok: true, url: data.publicUrl };
+    },
+
+    /** Live updates: when the owner changes something, every open customer page re-syncs (Supabase Realtime, optional). */
+    subscribe(onChange) {
+      if (!this.sb || this.channel) return;
+      try {
+        this.channel = this.sb.channel('thriftuncle-products')
+          .on('postgres_changes', { event: '*', schema: 'public', table: CONFIG.supabaseTable }, onChange)
+          .subscribe();
+      } catch (_) { /* realtime is a bonus; the page still re-syncs on load and when the tab regains focus */ }
+    },
+  };
+
+  /* ==========================================================
      CART  (state + events + WhatsApp message builder)
      - Items are 1-of-1, so each product can only be in the bag once.
      - Every change fires  document → "cart:change" { detail: { items } }
@@ -366,7 +508,9 @@
     total() { return this.items.reduce((sum, p) => sum + p.price, 0); },
 
     /** Rebuild from saved ids (called once at boot, after the catalogue is loaded). */
+    restored: false,
     restore() {
+      this.restored = true;
       const ids = Store.read(CONFIG.keys.cart, []);
       if (!Array.isArray(ids)) return;
       this.items = ids.map((id) => Shop.get(id)).filter((p) => p && !p.isSoldOut);
@@ -429,8 +573,10 @@
   /* ==========================================================
      SHOP  (catalogue data, product grid, filters, scroll reveal)
      - `products` below is the SEED catalogue that ships with the site.
-     - If the owner has used the Admin panel, their saved catalogue (localStorage) replaces it on this browser.
-     - Admin → Data → "Copy JS snippet" generates a replacement for this whole `products: [...]` block.
+     - CLOUD MODE (Supabase keys set): the live `products` table is the source of truth. The last good copy is cached
+       in localStorage so the grid paints instantly and still works offline. The seed is only used by the
+       "SEED STARTER ITEMS TO CLOUD" button.
+     - LOCAL PREVIEW MODE (no keys): the Admin's saved catalogue (localStorage) replaces the seed on this browser.
      ========================================================== */
   const Shop = {
     /* ---- Product data ----------------------------------------------------------------------
@@ -500,6 +646,12 @@
     active: 'all',
     cards: [],
     io: null,
+    loading: false,        // cloud mode: waiting for the very first catalogue (nothing cached yet)
+    failed: false,         // cloud mode: could not load anything at all
+    syncing: null,         // in-flight sync promise (so overlapping refreshes share one request)
+    rtTimer: 0,
+
+    EMPTY_MSG: 'Nothing in this section right now.<br>The next drop is coming.',
 
     init() {
       this.grid = $('#productGrid');
@@ -509,13 +661,20 @@
       this.emptyEl = $('#gridEmpty');
       if (!this.grid) return;
 
-      this.seed = JSON.parse(JSON.stringify(this.products));   // keep a pristine copy for "Reset"
+      this.seed = JSON.parse(JSON.stringify(this.products));   // pristine copy (used for cloud seeding)
       this.load();
       U.imageFallback(this.grid);
       this.setupReveal();
       this.bindEvents();
       this.render();
       this.applyFilter('all');
+
+      // Cloud mode: a customer who returns to a long-open tab quietly gets the latest catalogue
+      if (Cloud.enabled) {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && (!Cloud.lastSync || Date.now() - Cloud.lastSync > CONFIG.syncStaleMs)) this.syncCloud({ silent: true });
+        });
+      }
     },
 
     /* ---------- data layer ---------- */
@@ -535,13 +694,22 @@
       };
     },
 
-    /** Saved catalogue (Admin) wins over the seed; an empty saved list is respected (owner deleted everything). */
+    /** Cloud mode → last cached cloud copy (or nothing yet). Local mode → saved Admin catalogue wins over the seed; an empty saved list is respected. */
     load() {
+      if (Cloud.enabled) {
+        const cached = Store.read(CONFIG.keys.cloudCache, null);
+        this.products = Array.isArray(cached) ? cached.map((p) => this.normalize(p)) : [];
+        this.loading = !Array.isArray(cached);                   // no cache yet → show "Loading the drop…" until the cloud answers
+        return;
+      }
       const saved = Store.read(CONFIG.keys.products, null);
       const source = Array.isArray(saved) ? saved : this.seed;
       this.products = source.map((p) => this.normalize(p));
     },
-    save() { return Store.write(CONFIG.keys.products, this.products); },
+    /** Persist the current list: cloud cache (never fatal if full) or the local catalogue. */
+    save() { return Store.write(Cloud.enabled ? CONFIG.keys.cloudCache : CONFIG.keys.products, this.products); },
+    /** Re-read the local catalogue (Local Preview Mode "refresh"). */
+    reloadLocal() { this.load(); this.refresh(); },
 
     get(id) { return this.products.find((p) => p.id === id); },
     nextId() {
@@ -549,35 +717,85 @@
       return 'tu-' + String(max + 1).padStart(3, '0');
     },
 
-    /* Mutations used by the Admin panel. Each one persists, then refreshes the live grid + bag. Returns false if storage is full. */
-    add(product) {
-      this.products.unshift(product);
-      if (!this.save()) { this.products.shift(); return false; }
-      this.refresh();
-      return true;
+    /* ---------- cloud sync ---------- */
+    /** Pull the live catalogue. Re-draws only when something actually changed. Resolves { ok } or { ok:false, msg }. */
+    syncCloud({ silent = false } = {}) {
+      if (!Cloud.enabled) return Promise.resolve({ ok: true });
+      if (this.syncing) return this.syncing;
+      this.syncing = (async () => {
+        const res = await Cloud.fetchAll();
+        this.syncing = null;
+        const wasLoading = this.loading;
+        this.loading = false;
+
+        if (!res.ok) {
+          Cloud.status = 'offline';
+          this.failed = !this.products.length;
+          if (wasLoading) this.applyFilter(this.active);           // swap "Loading…" for the right message
+          Admin.onCatalogChange();
+          if (!silent) Toast.show(res.msg, 3600);
+          return { ok: false, msg: res.msg };
+        }
+
+        Cloud.status = 'live';
+        Cloud.lastSync = new Date();
+        this.failed = false;
+        const list = res.data.map((r) => this.normalize(Cloud.fromRow(r)));
+        const changed = JSON.stringify(list) !== JSON.stringify(this.products);
+        if (changed) { this.products = list; this.save(); }
+        if (!Cart.restored) Cart.restore();                        // bag waits for the first real catalogue
+        if (changed || wasLoading) this.refresh(); else Admin.onCatalogChange();
+        Cloud.subscribe(() => {                                    // owner changed something → re-sync (debounced)
+          clearTimeout(this.rtTimer);
+          this.rtTimer = setTimeout(() => this.syncCloud({ silent: true }), 500);
+        });
+        return { ok: true };
+      })();
+      return this.syncing;
     },
-    setSold(id, sold) {
-      const p = this.get(id);
-      if (!p) return false;
+
+    /* Mutations used by the Admin panel. Each resolves { ok } or { ok:false, msg }.
+       Cloud mode: the cloud is written FIRST, the screen only changes once it succeeded (no phantom items).
+       Local mode: written to localStorage, rolled back if the browser storage is full. */
+    async add(product) {
+      if (Cloud.enabled) {
+        const r = await Cloud.insert(product);
+        if (!r.ok) return r;
+      }
+      this.products.unshift(product);
+      if (!this.save() && !Cloud.enabled) { this.products.shift(); return { ok: false, msg: this.FULL_MSG }; }
+      this.refresh();
+      return { ok: true };
+    },
+    async setSold(id, sold) {
+      if (!this.get(id)) return { ok: false, msg: 'Item not found.' };
+      if (Cloud.enabled) {
+        const r = await Cloud.update(id, { is_sold_out: sold });
+        if (!r.ok) return r;
+      }
+      const p = this.get(id);                                      // re-fetch: a background sync may have replaced the object
+      if (!p) return { ok: true };
       const before = p.isSoldOut;
       p.isSoldOut = sold;
-      if (!this.save()) { p.isSoldOut = before; return false; }
+      if (!this.save() && !Cloud.enabled) { p.isSoldOut = before; return { ok: false, msg: this.FULL_MSG }; }
       this.refresh();
-      return true;
+      return { ok: true };
     },
-    remove(id) {
+    async remove(id) {
+      const target = this.get(id);
+      if (!target) return { ok: false, msg: 'Item not found.' };
+      if (Cloud.enabled) {
+        const r = await Cloud.remove(target);
+        if (!r.ok) return r;
+      }
       const i = this.products.findIndex((p) => p.id === id);
-      if (i < 0) return false;
+      if (i < 0) return { ok: true };
       const [gone] = this.products.splice(i, 1);
-      if (!this.save()) { this.products.splice(i, 0, gone); return false; }
+      if (!this.save() && !Cloud.enabled) { this.products.splice(i, 0, gone); return { ok: false, msg: this.FULL_MSG }; }
       this.refresh();
-      return true;
+      return { ok: true };
     },
-    reset() {
-      Store.drop(CONFIG.keys.products);
-      this.products = this.seed.map((p) => this.normalize(p));
-      this.refresh();
-    },
+    FULL_MSG: 'Browser storage is full. Remove an item or some photos, or paste image paths instead of uploading.',
 
     /** Re-draw everything that depends on the catalogue. */
     refresh() {
@@ -657,7 +875,12 @@
         else if (this.io) this.io.unobserve(card);
       });
       this.countEl.textContent = U.pad2(shown);
-      if (this.emptyEl) this.emptyEl.hidden = shown > 0;
+      if (this.emptyEl) {
+        this.emptyEl.hidden = shown > 0;
+        this.emptyEl.innerHTML = this.loading ? 'Loading the drop…'
+          : this.failed ? 'Couldn\u2019t load the drop.<br>Check your connection and refresh.'
+          : this.EMPTY_MSG;
+      }
 
       this.filters.querySelectorAll('.pill').forEach((pill) => {
         const on = pill.dataset.filter === cat;
@@ -953,8 +1176,10 @@
 
   /* ==========================================================
      PHOTO  (client-side compression for Admin uploads)
-     Phone photos are 3–10 MB; localStorage holds ~5 MB. So each upload is decoded, scaled so the longest
-     edge is CONFIG.photoMaxSide, and re-encoded as a JPEG data URL (~60–150 KB) on a throw-away <canvas>.
+     Phone photos are 3–10 MB. Each upload is decoded, scaled so the longest edge is CONFIG.photoMaxSide, and
+     re-encoded as a JPEG Blob (~60–200 KB) on a throw-away <canvas>.
+       · Cloud mode  → the Blob is uploaded straight to Supabase Storage.
+       · Local mode  → the Blob is turned into a data URL so it fits in localStorage.
      ========================================================== */
   const Photo = {
     /** File → drawable { source, w, h, done() }. Honours EXIF rotation so phone photos aren't sideways. */
@@ -975,6 +1200,7 @@
       } catch (err) { URL.revokeObjectURL(url); throw err; }
     },
 
+    /** File → compressed JPEG Blob (max CONFIG.photoMaxSide px). */
     async compress(file) {
       const d = await this.decode(file);
       try {
@@ -987,25 +1213,38 @@
         ctx.fillStyle = '#fff';                                  // PNG transparency → white instead of black JPEG
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(d.source, 0, 0, canvas.width, canvas.height);
-        const url = canvas.toDataURL('image/jpeg', CONFIG.photoQuality);
+        const quality = Cloud.enabled ? CONFIG.photoQualityCloud : CONFIG.photoQuality;
+        const blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('encode failed'))), 'image/jpeg', quality));
         canvas.width = canvas.height = 0;                        // free the bitmap memory right away
-        return url;
+        return blob;
       } finally { d.done(); }
+    },
+
+    /** Blob → data URL (Local Preview Mode storage). */
+    toDataURL(blob) {
+      return new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = () => rej(fr.error || new Error('read failed'));
+        fr.readAsDataURL(blob);
+      });
     },
   };
 
   /* ==========================================================
      ADMIN  (PIN-gated no-code inventory manager)
-     Add items (with photo uploads) · mark AVAILABLE / SOLD OUT · delete · export · reset.
-     NOTE: the PIN is a soft lock (it lives in this file). It keeps casual visitors out, nothing more.
-     NOTE: saved data lives in THIS browser's localStorage. Use Data → "Copy JS snippet" to publish for everyone.
+     Add items (with photo uploads) · mark AVAILABLE / SOLD OUT · delete · cloud status · backup.
+     Cloud mode: every action writes to Supabase first, so changes go live on every customer's phone.
+     NOTE: the PIN is a soft lock (it lives in this file). It keeps casual visitors out, nothing more. See README → Security.
      ========================================================== */
   const Admin = {
     layer: null,
     unlocked: false,
-    photos: [],            // uploaded photos waiting in the add form (compressed data URLs)
+    photos: [],            // photos waiting in the add form: { blob (compressed JPEG), url (object URL for the preview) }
     armedId: null,         // inventory row whose Delete button is armed (two-tap delete)
     armTimer: 0,
+    working: false,        // an inventory / upload action is in flight (prevents double taps)
+    saving: false,
     fails: 0, lockUntil: 0,
 
     init() {
@@ -1017,9 +1256,10 @@
         gate: q('#adminGate'), pin: q('#adminPin'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
         tabs: [...rootEl.querySelectorAll('.tab')],
         panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData') },
-        form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'),
+        form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'),
         stockList: q('#stockList'), stockSum: q('#stockSum'),
-        stats: q('#dataStats'), meter: q('#dataMeter'), meterNote: q('#dataMeterNote'), snippetBox: q('#snippetBox'),
+        badge: q('#cloudBadge'), stats: q('#dataStats'), note: q('#dataNote'),
+        refreshBtn: q('#refreshLive'), seedBtn: q('#seedCloud'),
       });
       this.f = { title: q('#afTitle'), cat: q('#afCat'), price: q('#afPrice'), size: q('#afSize'), cond: q('#afCond'), fit: q('#afFit'), urls: q('#afUrls') };
 
@@ -1042,7 +1282,7 @@
       this.files.addEventListener('change', () => this.addFiles(this.files.files));
       this.prev.addEventListener('click', (e) => {
         const rm = e.target.closest('[data-rm]'), mk = e.target.closest('[data-first]');
-        if (rm) this.photos.splice(+rm.dataset.rm, 1);
+        if (rm) URL.revokeObjectURL(this.photos.splice(+rm.dataset.rm, 1)[0].url);
         else if (mk) this.photos.unshift(this.photos.splice(+mk.dataset.first, 1)[0]);
         else return;
         this.renderPhotos();
@@ -1052,9 +1292,8 @@
       this.stockList.addEventListener('click', (e) => this.onStockClick(e));
 
       $('#dlJson').addEventListener('click', () => this.exportJson());
-      $('#copyJs').addEventListener('click', () => this.copySnippet());
-      $('#dlPhotos').addEventListener('click', () => this.downloadPhotos());
-      this.armButton($('#resetData'), 'TAP AGAIN TO RESET', () => { Shop.reset(); Toast.show('Catalogue reset to the defaults in script.js'); });
+      this.refreshBtn.addEventListener('click', () => this.refreshLive());
+      this.seedBtn.addEventListener('click', () => this.seedCloud());
     },
 
     /* ---------- open / lock ---------- */
@@ -1131,7 +1370,10 @@
 
       this.busy.textContent = `Compressing ${batch.length} photo${batch.length === 1 ? '' : 's'}…`;
       for (const file of batch) {                                // one at a time = low memory on phones
-        try { this.photos.push(await Photo.compress(file)); } catch (_) { failed++; }
+        try {
+          const blob = await Photo.compress(file);
+          this.photos.push({ blob, url: URL.createObjectURL(blob) });
+        } catch (_) { failed++; }
         this.renderPhotos();
       }
       this.busy.textContent = '';
@@ -1142,45 +1384,85 @@
     },
 
     renderPhotos() {
-      this.prev.innerHTML = this.photos.map((src, i) => `
+      this.prev.innerHTML = this.photos.map((ph, i) => `
         <li class="pphoto">
-          <img src="${U.esc(src)}" alt="Upload ${i + 1}">
+          <img src="${ph.url}" alt="Upload ${i + 1}">
           ${i === 0 ? '<span class="pphoto__cover">COVER</span>' : `<button class="pphoto__mk" type="button" data-first="${i}">SET COVER</button>`}
           <button class="pphoto__rm" type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button>
         </li>`).join('');
     },
 
-    say(text, ok = false) { this.msg.textContent = text; this.msg.classList.toggle('is-ok', ok); },
-
-    /** Pasted URLs / paths → clean list. Only http(s), data:image and relative image paths are accepted. */
-    parseUrls(raw) {
-      return raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
-        .filter((s) => /^(https?:\/\/\S+|data:image\/\S+|(?!\w+:)[\w\-./%()@+ ]+\.(jpe?g|png|webp|avif|gif)(\?\S*)?)$/i.test(s));
+    /** Drop every pending photo and free its preview memory. */
+    clearPhotos() {
+      this.photos.forEach((ph) => URL.revokeObjectURL(ph.url));
+      this.photos = [];
+      this.renderPhotos();
     },
 
-    submitItem() {
+    say(text, ok = false) { this.msg.textContent = text; this.msg.classList.toggle('is-ok', ok); },
+
+    /** Pasted URLs / paths → clean list. Only http(s) and relative image paths are accepted (data: URLs only in Local Preview Mode). */
+    parseUrls(raw) {
+      return raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+        .filter((s) => /^(https?:\/\/\S+|data:image\/\S+|(?!\w+:)[\w\-./%()@+ ]+\.(jpe?g|png|webp|avif|gif)(\?\S*)?)$/i.test(s))
+        .filter((s) => !(Cloud.enabled && s.startsWith('data:')));
+    },
+
+    /** Busy state for the big ADD button while photos upload. */
+    setSaving(on, text) {
+      this.saving = on;
+      this.submitBtn.disabled = on;
+      this.submitBtn.querySelector('.btn__label').textContent = on ? (text || 'SAVING…') : 'ADD TO THE DROP +';
+    },
+
+    async submitItem() {
+      if (this.saving) return;
       const f = this.f;
       const title = f.title.value.trim();
       const price = Math.round(Number(f.price.value));
       const size = f.size.value.trim();
       const condition = f.cond.value.trim();
-      const urls = this.parseUrls(f.urls.value);
-      const images = [...this.photos, ...urls].slice(0, CONFIG.maxPhotos);
+      const photos = this.photos.slice(0, CONFIG.maxPhotos);
+      const urls = this.parseUrls(f.urls.value).slice(0, CONFIG.maxPhotos - photos.length);
 
       if (title.length < 3) return this.say('Add a title.'), f.title.focus();
       if (!(price > 0)) return this.say('Add a price in ₹.'), f.price.focus();
       if (!size) return this.say('Add a size.'), f.size.focus();
       if (!condition) return this.say('Add a condition, e.g. 9/10.'), f.cond.focus();
-      if (!images.length) return this.say('Add at least one photo (upload or paste a URL / path).');
+      if (!photos.length && !urls.length) return this.say('Add at least one photo (upload or paste a URL / path).');
 
-      const product = Shop.normalize({ id: Shop.nextId(), title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), isSoldOut: false, images });
-      if (!Shop.add(product)) return this.say('Browser storage is full. Remove an item or some photos, or paste image paths instead of uploading.');
+      this.say('');
+      this.setSaving(true, photos.length ? 'UPLOADING…' : 'SAVING…');
+      const id = Shop.nextId();
+      const hosted = [];                                          // photo links that belong to this new item
+      try {
+        for (let i = 0; i < photos.length; i++) {                // one by one: gentle on phone memory + mobile data
+          if (Cloud.enabled) {
+            this.busy.textContent = `Uploading photo ${i + 1} of ${photos.length}…`;
+            const up = await Cloud.uploadPhoto(id, photos[i].blob, i);
+            if (!up.ok) throw new Error(up.msg);
+            hosted.push(up.url);
+          } else {
+            hosted.push(await Photo.toDataURL(photos[i].blob));
+          }
+        }
+        this.busy.textContent = '';
 
-      this.form.reset();
-      this.photos = [];
-      this.renderPhotos();
-      this.say(`Added “${product.title}” to the drop. It's live on this device.`, true);
-      Toast.show('New piece added to the drop');
+        const product = Shop.normalize({ id, title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), isSoldOut: false, images: [...hosted, ...urls] });
+        const res = await Shop.add(product);
+        if (!res.ok) throw new Error(res.msg);
+
+        this.form.reset();
+        this.clearPhotos();
+        this.say(Cloud.enabled ? `Added “${product.title}”. It's live for every customer now.` : `Added “${product.title}” to the drop. It's live on this device.`, true);
+        Toast.show('New piece added to the drop');
+      } catch (err) {
+        if (Cloud.enabled && hosted.length) Cloud.removeFiles(hosted);   // don't leave orphan photos behind
+        this.say(String((err && err.message) || 'Could not add the item. Try again.'));
+      } finally {
+        this.busy.textContent = '';
+        this.setSaving(false);
+      }
     },
 
     /* ---------- MANAGE ITEMS ---------- */
@@ -1206,24 +1488,26 @@
         </li>`).join('');
     },
 
-    onStockClick(e) {
+    async onStockClick(e) {
       const row = e.target.closest('.stock__item');
-      if (!row) return;
+      if (!row || this.working) return;
       const id = row.dataset.id;
       const set = e.target.closest('[data-set]');
+
       if (set) {
         const sold = set.dataset.set === 'sold';
         const p = Shop.get(id);
         if (!p || p.isSoldOut === sold) return;
-        if (!Shop.setSold(id, sold)) Toast.show('Could not save. Browser storage is full.');
-        else Toast.show(sold ? 'Marked SOLD OUT' : 'Back to AVAILABLE (1 of 1)');
+        const res = await this.guard(() => Shop.setSold(id, sold));
+        Toast.show(res.ok ? (sold ? 'Marked SOLD OUT' : 'Back to AVAILABLE (1 of 1)') : res.msg, res.ok ? 2400 : 4200);
         return;
       }
       if (e.target.closest('[data-del]')) {
         clearTimeout(this.armTimer);
         if (this.armedId === id) {                                // second tap → really delete
           this.armedId = null;
-          if (Shop.remove(id)) Toast.show('Item deleted'); else Toast.show('Could not save. Browser storage is full.');
+          const res = await this.guard(() => Shop.remove(id));
+          if (!res.ok) { this.renderStock(); Toast.show(res.msg, 4200); } else Toast.show('Item deleted');
           return;
         }
         this.armedId = id;                                        // first tap → arm for 3 s
@@ -1232,88 +1516,76 @@
       }
     },
 
-    /* ---------- DATA / EXPORT ---------- */
+    /** Run an inventory action with a "busy" look + double-tap protection (cloud calls take a moment). */
+    async guard(task) {
+      this.working = true;
+      this.stockList.classList.add('is-busy');
+      try { return await task(); }
+      finally { this.working = false; this.stockList.classList.remove('is-busy'); }
+    },
+
+    /* ---------- CLOUD & STORE STATUS ("DATA" tab) ---------- */
     renderData() {
       const list = Shop.products;
       const live = list.filter((p) => !p.isSoldOut).length;
       this.stats.innerHTML = `<div><b>${list.length}</b><span>PIECES</span></div><div><b>${live}</b><span>AVAILABLE</span></div><div><b>${list.length - live}</b><span>SOLD OUT</span></div>`;
 
-      const used = Store.size(CONFIG.keys.products);
-      const pct = Math.min(1, used / 4800000);                    // ≈ 5M characters is the common localStorage ceiling
-      this.meter.style.transform = `scale3d(${pct}, 1, 1)`;
-      const embedded = this.portable().files.length;
-      const hasSaved = Store.read(CONFIG.keys.products, null) !== null;
-      this.meterNote.textContent = `${hasSaved ? `Browser storage: ~${Math.round(used / 1024)} KB used (${Math.round(pct * 100)}% of the limit).` : 'Showing the default catalogue from script.js (nothing saved yet).'} ${embedded} uploaded photo${embedded === 1 ? '' : 's'}.`;
-      $('#dlPhotos').disabled = embedded === 0;
-      this.snippetBox.value = this.snippet();
+      const st = Cloud.status;
+      const badge = {
+        live: ['is-live', 'CLOUD SYNC LIVE (SUPABASE)'],
+        offline: ['is-offline', 'CLOUD OFFLINE — SHOWING SAVED COPY'],
+        local: ['is-local', 'LOCAL PREVIEW MODE'],
+      }[st];
+      this.badge.className = 'cloudbadge ' + badge[0];
+      this.badge.innerHTML = `<span class="cloudbadge__dot" aria-hidden="true">●</span><span>${badge[1]}</span>`;
+
+      const empty = Cloud.enabled && st === 'live' && !list.length;
+      const when = Cloud.lastSync ? Cloud.lastSync.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
+      this.note.textContent =
+        empty ? 'The cloud catalogue is empty. Tap “Seed starter items” to add the starter pieces, or use Add Item.'
+        : st === 'live' ? `Every change you make goes live on customers’ phones instantly. Last synced ${when}.`
+        : st === 'offline' ? 'Can’t reach the cloud right now. Customers on this device see the last saved copy. Tap Refresh to try again.'
+        : 'Changes are saved on this device only. Add your Supabase keys in script.js to go live for everyone.';
+      this.seedBtn.hidden = !empty;
     },
 
-    /** Export-ready list: uploaded (data URL) photos are swapped for `images/<id>-<n>.jpg` paths + returned as files to save. */
-    portable() {
-      const files = [];
-      const list = Shop.products.map((p) => ({
-        ...p,
-        images: p.images.map((src, i) => {
-          if (!src.startsWith('data:')) return src;
-          const name = `${p.id}-${i + 1}.jpg`;
-          files.push({ name, dataUrl: src });
-          return `images/${name}`;
-        }),
-      }));
-      return { list, files };
+    async refreshLive() {
+      const btn = this.refreshBtn, label = btn.querySelector('.abtn__label');
+      if (btn.disabled) return;
+      btn.disabled = true; label.textContent = 'REFRESHING…';
+      try {
+        if (Cloud.enabled) {
+          const r = await Shop.syncCloud({ silent: true });
+          Toast.show(r.ok ? 'Live catalogue refreshed' : r.msg, r.ok ? 2400 : 4200);
+        } else {
+          Shop.reloadLocal();
+          Toast.show('Preview catalogue reloaded');
+        }
+      } finally { btn.disabled = false; label.textContent = 'REFRESH LIVE CATALOGUE'; }
     },
 
-    snippet() {
-      const { list } = this.portable();
-      const j = (v) => JSON.stringify(v);
-      const body = list.map((p) =>
-`      { id: ${j(p.id)}, title: ${j(p.title)}, category: ${j(p.category)}, price: ${p.price}, size: ${j(p.size)}, condition: ${j(p.condition)}, isSoldOut: ${p.isSoldOut},
-        fit: ${j(p.fit)},
-        images: [
-${p.images.map((s) => `          ${j(s)},`).join('\n')}
-        ] },`).join('\n');
-      return `    products: [\n${body}\n    ],`;
+    /** One-click: push the starter catalogue from script.js into the (empty) cloud table. */
+    async seedCloud() {
+      const btn = this.seedBtn, label = btn.querySelector('.abtn__label');
+      if (btn.disabled || !Cloud.enabled) return;
+      btn.disabled = true; label.textContent = 'SEEDING…';
+      try {
+        const list = Shop.seed.map((p) => Shop.normalize(p));
+        const r = await Cloud.insertMany(list);
+        if (!r.ok) { Toast.show(r.msg, 4200); return; }
+        await Shop.syncCloud({ silent: true });
+        Toast.show(`${list.length} starter items are now live`);
+      } finally { btn.disabled = false; label.textContent = 'SEED STARTER ITEMS TO CLOUD'; }
     },
 
     exportJson() {
-      U.download('products.json', JSON.stringify(Shop.products, null, 2), 'application/json');
-      Toast.show('products.json downloaded (full backup incl. uploaded photos)');
-    },
-
-    async copySnippet() {
-      const ok = await U.copy(this.snippet());
-      if (!ok) { this.snippetBox.focus(); this.snippetBox.select(); }
-      Toast.show(ok ? 'JS snippet copied. Paste it over products: [ … ], in script.js' : 'Copy blocked. The snippet is selected, copy it manually.', 3600);
-    },
-
-    async downloadPhotos() {
-      const { files } = this.portable();
-      if (!files.length) return;
-      Toast.show(`Downloading ${files.length} photo${files.length === 1 ? '' : 's'}. Put them in an images/ folder.`, 4200);
-      for (const f of files) {
-        const blob = await (await fetch(f.dataUrl)).blob();
-        U.download(f.name, blob);
-        await new Promise((r) => setTimeout(r, 350));            // spaced out so browsers allow multiple downloads
-      }
-    },
-
-    /** Two-tap confirm for destructive buttons. */
-    armButton(btn, armedText, action) {
-      const label = btn.querySelector('.abtn__label');
-      const original = label.textContent;
-      let timer = 0;
-      const disarm = () => { btn.classList.remove('is-armed'); label.textContent = original; btn.dataset.armed = ''; };
-      btn.addEventListener('click', () => {
-        if (btn.dataset.armed) { clearTimeout(timer); disarm(); action(); return; }
-        btn.dataset.armed = '1';
-        btn.classList.add('is-armed');
-        label.textContent = armedText;
-        timer = setTimeout(disarm, 3000);
-      });
+      const day = new Date().toISOString().slice(0, 10);
+      U.download(`thriftuncle-backup-${day}.json`, JSON.stringify(Shop.products, null, 2), 'application/json');
+      Toast.show('Backup downloaded');
     },
   };
 
-  window.ThriftUncle = { CONFIG, Cart, Shop, QuickView, Bag, Admin };   // handy for the console / future milestones
+  window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, QuickView, Bag, Admin };   // handy for the console / future milestones
 
   /* ==========================================================
      BOOT
@@ -1321,11 +1593,13 @@ ${p.images.map((s) => `          ${j(s)},`).join('\n')}
   function boot() {
     Cart.setCount(0);
     Layers.init();
-    Shop.init();                       // grid renders even if GSAP fails to load
-    Cart.restore();                    // bag survives a page refresh
+    Cloud.init();                      // decides Cloud vs Local Preview mode from CONFIG
+    Shop.init();                       // grid renders even if GSAP fails to load (cloud mode: from the cached copy)
+    if (!Cloud.enabled || Shop.products.length) Cart.restore();   // bag survives a refresh (cloud + nothing cached: restored after first sync)
     QuickView.init();
     Bag.init();
     Admin.init();
+    Shop.syncCloud();                  // cloud mode: fetch the live catalogue while the intro plays (no-op in local mode)
 
     if (!window.gsap) { Intro.skip(); return; }
 

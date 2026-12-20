@@ -7,9 +7,30 @@
   <meta name="theme-color" content="#070709">
   <title>Thrift Uncle — Buy • Wear • Repeat</title>
   <meta name="description" content="Thrift Uncle: a 1 of 1 curated archive of rare vintage and heavy streetwear from India. No restocks. Direct WhatsApp checkout.">
+  <meta name="application-name" content="Thrift Uncle">
+
+  <!-- Favicon (the medallion logo doubles as the home-screen icon) -->
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <!-- OpenGraph / Twitter preview (WhatsApp, Instagram DMs, iMessage, X…)
+       !! Social apps need ABSOLUTE links. After deploying, replace https://YOUR-DOMAIN.com with your real site address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Thrift Uncle">
+  <meta property="og:title" content="Thrift Uncle — Buy • Wear • Repeat">
+  <meta property="og:description" content="1 of 1 curated vintage &amp; heavy streetwear. Zero restocks. Order direct on WhatsApp.">
+  <meta property="og:url" content="https://YOUR-DOMAIN.com/">
+  <meta property="og:image" content="https://YOUR-DOMAIN.com/logo.png">
+  <meta property="og:image:alt" content="Thrift Uncle gothic medallion logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Thrift Uncle — Buy • Wear • Repeat">
+  <meta name="twitter:description" content="1 of 1 curated vintage &amp; heavy streetwear. Zero restocks. Order direct on WhatsApp.">
+  <meta name="twitter:image" content="https://YOUR-DOMAIN.com/logo.png">
+  <link rel="canonical" href="https://YOUR-DOMAIN.com/">
 
   <!-- Fonts: blackletter for brand moments, Syne for loud headlines, Space Grotesk for UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 
@@ -124,7 +145,7 @@
   <!-- =====================================================
        4. ARCHIVE  (header + filters + product grid)
        - #productGrid is filled by Shop.render() in script.js
-         (catalogue = Shop.products, overridden by the Admin panel via localStorage)
+         (catalogue = live Supabase table, or localStorage + seed items in Local Preview Mode)
        ===================================================== -->
   <main class="archive" id="archive">
     <header class="archive__head">
@@ -257,6 +278,7 @@
           <b id="bagTotal">₹0</b>
         </div>
         <p class="bag__err" id="bagErr" role="alert"></p>
+        <p class="bag__ship">Prepaid UPI • Pan-India Shipping confirmed on WhatsApp</p>
         <button class="btn btn--block" id="bagOrder" type="button"><span class="btn__label">ORDER ON WHATSAPP ↗</span></button>
         <div class="bag__sec">
           <button class="abtn abtn--lg" id="bagCopy" type="button"><span class="abtn__label">COPY ORDER SUMMARY</span></button>
@@ -267,7 +289,7 @@
   </div>
 
   <!-- =====================================================
-       8. ADMIN  (PIN-gated no-code inventory manager)
+       8. ADMIN  (PIN-gated no-code inventory manager + cloud status)
        Trigger: footer credit or Ctrl + Shift + A.  PIN lives in CONFIG.adminPin (script.js)
        ===================================================== -->
   <div class="layer layer--right layer--admin" id="admin" aria-hidden="true">
@@ -356,7 +378,7 @@
               </label>
 
               <p class="aform__msg" id="addMsg" role="status"></p>
-              <button class="btn btn--block" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
+              <button class="btn btn--block" id="afSubmit" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
             </form>
           </section>
 
@@ -366,32 +388,17 @@
             <ul class="stock" id="stockList"></ul>
           </section>
 
-          <!-- TAB: Data / export -->
+          <!-- TAB: Cloud & store status (owner-friendly, no code) -->
           <section id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
+            <p class="cloudbadge" id="cloudBadge" role="status"></p>
             <div class="stats" id="dataStats"></div>
-            <div class="meter" aria-hidden="true"><i id="dataMeter"></i></div>
-            <p class="data__note" id="dataMeterNote"></p>
+            <p class="data__note" id="dataNote"></p>
 
             <div class="data__btns">
-              <button class="abtn abtn--lg abtn--solid" id="dlJson" type="button"><span class="abtn__label">DOWNLOAD products.json</span></button>
-              <button class="abtn abtn--lg" id="copyJs" type="button"><span class="abtn__label">COPY JS SNIPPET</span></button>
-              <button class="abtn abtn--lg" id="dlPhotos" type="button"><span class="abtn__label">DOWNLOAD UPLOADED PHOTOS</span></button>
-              <button class="abtn abtn--lg abtn--danger" id="resetData" type="button"><span class="abtn__label">RESET TO DEFAULT CATALOGUE</span></button>
-            </div>
-
-            <label class="field">
-              <span class="field__label">JS SNIPPET PREVIEW</span>
-              <textarea class="input input--code" id="snippetBox" rows="9" readonly spellcheck="false"></textarea>
-            </label>
-
-            <div class="howto">
-              <h3 class="fit__label">MAKING CHANGES PERMANENT</h3>
-              <p>Admin edits are saved in <b>this browser only</b>. Visitors on other phones see the catalogue that is written in <code>script.js</code>.</p>
-              <ol>
-                <li>Tap <b>Copy JS snippet</b> and replace the whole <code>products: [ … ],</code> block inside <code>Shop</code> in <code>script.js</code>.</li>
-                <li>Tap <b>Download uploaded photos</b> and drop those files into an <code>images/</code> folder next to <code>index.html</code>.</li>
-                <li>Redeploy, then tap <b>Reset to default catalogue</b> here so this browser reads the new file.</li>
-              </ol>
+              <button class="abtn abtn--lg abtn--solid" id="refreshLive" type="button"><span class="abtn__label">REFRESH LIVE CATALOGUE</span></button>
+              <button class="abtn abtn--lg" id="dlJson" type="button"><span class="abtn__label">DOWNLOAD BACKUP (.JSON)</span></button>
+              <!-- Only shown when cloud sync is live AND the cloud table is empty -->
+              <button class="abtn abtn--lg" id="seedCloud" type="button" hidden><span class="abtn__label">SEED STARTER ITEMS TO CLOUD</span></button>
             </div>
           </section>
         </div>
@@ -404,6 +411,8 @@
 
   <!-- GSAP core from CDN (pinned version). If it fails to load, script.js skips the intro gracefully -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <!-- Supabase JS v2 (cloud database + image storage). Only used when CONFIG.supabaseUrl / supabaseAnonKey are filled in -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
