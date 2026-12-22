@@ -112,7 +112,7 @@
     <img class="hero__sigil" src="logo.png" alt="" aria-hidden="true" draggable="false">
 
     <div class="hero__inner">
-      <p class="badge" data-reveal><i class="star"></i>1 OF 1 CURATED ARCHIVE • INDIA</p>
+      <p class="badge" id="dropBadge" data-state="default" data-reveal><i class="star badge__mark" aria-hidden="true"></i><span id="dropBadgeText" aria-live="polite">1 OF 1 CURATED ARCHIVE • INDIA</span></p>
 
       <h1 class="hero__title">
         <span class="line line--chrome" data-reveal><span class="w">RARE</span> <span class="w">STREETWEAR.</span></span>
@@ -172,6 +172,33 @@
   </main>
 
   <!-- =====================================================
+       4b. HOW IT WORKS  (3-step trust strip + Instagram DM support link)
+       ===================================================== -->
+  <section class="how" id="how" aria-labelledby="howTitle">
+    <div class="how__inner">
+      <h2 class="how__eyebrow" id="howTitle"><i class="star" aria-hidden="true"></i>HOW IT WORKS</h2>
+      <ol class="how__steps">
+        <li class="how__step">
+          <span class="how__num chrome-text" aria-hidden="true">01</span>
+          <h3 class="how__title">CLAIM YOUR 1-OF-1 PIECE</h3>
+          <p class="how__text">Add it to your bag before someone else does.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num chrome-text" aria-hidden="true">02</span>
+          <h3 class="how__title">SEND BAG ON WHATSAPP</h3>
+          <p class="how__text">One tap sends your order straight to us.</p>
+        </li>
+        <li class="how__step">
+          <span class="how__num chrome-text" aria-hidden="true">03</span>
+          <h3 class="how__title">PAY VIA UPI &amp; GET TRACKING</h3>
+          <p class="how__text">Prepaid UPI, then your tracking details on WhatsApp.</p>
+        </li>
+      </ol>
+      <p class="how__help">Questions? DM us on Instagram <a href="https://www.instagram.com/thriftuncle?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">@thriftuncle ↗</a></p>
+    </div>
+  </section>
+
+  <!-- =====================================================
        5. FOOTER  ("Crafted by ByteKid" doubles as the hidden Admin trigger)
        ===================================================== -->
   <footer class="foot">
@@ -220,6 +247,7 @@
             <p id="qvFit"></p>
           </div>
           <p class="qv__note">1 of 1. Once it's gone, it's gone. Checkout is direct on WhatsApp.</p>
+          <button class="abtn abtn--lg qv__share" id="qvShare" type="button"><span class="abtn__label">SHARE PIECE ↗</span></button>
         </div>
       </div>
 
@@ -289,8 +317,8 @@
   </div>
 
   <!-- =====================================================
-       8. ADMIN  (PIN-gated no-code inventory manager + cloud status)
-       Trigger: footer credit or Ctrl + Shift + A.  PIN lives in CONFIG.adminPin (script.js)
+       8. ADMIN  (owner-login-gated inventory manager + cloud status)
+       Trigger: footer credit or Ctrl + Shift + A.  Sign-in = Supabase Auth (email + password), see README
        ===================================================== -->
   <div class="layer layer--right layer--admin" id="admin" aria-hidden="true">
     <div class="layer__scrim" data-close></div>
@@ -305,16 +333,23 @@
         </div>
       </header>
 
-      <!-- PIN gate -->
-      <form class="gate" id="adminGate" autocomplete="off" novalidate>
-        <p class="gate__title">Store owner access</p>
-        <p class="gate__hint">Enter your PIN to manage the drop.</p>
-        <input class="input gate__input" id="adminPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="Admin PIN" data-autofocus>
+      <!-- Owner login (Supabase Auth: email + password). No secret lives in this page. -->
+      <form class="gate" id="adminGate" autocomplete="on" novalidate>
+        <p class="gate__title">Owner login</p>
+        <p class="gate__hint">Sign in with your store owner email to manage the drop.</p>
+        <label class="field">
+          <span class="field__label">EMAIL</span>
+          <input class="input" id="adminEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="owner@email.com" maxlength="120" data-autofocus>
+        </label>
+        <label class="field">
+          <span class="field__label">PASSWORD</span>
+          <input class="input" id="adminPass" name="password" type="password" autocomplete="current-password" placeholder="Password" maxlength="128">
+        </label>
         <p class="gate__err" id="gateErr" role="alert"></p>
-        <button class="btn btn--block" type="submit"><span class="btn__label">UNLOCK</span></button>
+        <button class="btn btn--block" id="gateSubmit" type="submit"><span class="btn__label">SIGN IN</span></button>
       </form>
 
-      <!-- Console (shown after unlock) -->
+      <!-- Console (shown after sign-in) -->
       <div class="console" id="adminConsole" hidden>
         <div class="tabs" role="tablist" aria-label="Admin sections">
           <button class="tab is-active" type="button" role="tab" id="tabBtnAdd"   data-tab="add"   aria-selected="true"  aria-controls="tabAdd" data-autofocus>ADD ITEM</button>

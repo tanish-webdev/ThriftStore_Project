@@ -1,8 +1,9 @@
 /* ==========================================================
-   THRIFT UNCLE — script.js  (Milestone 1 + 2 + 3 + 4)
+   THRIFT UNCLE — script.js  (Milestone 1 + 2 + 3 + 4 + 5)
    Modules:  CONFIG · DOM · Intro (preloader) · Util/Store/Toast/Layers (shared) · Cloud (Supabase) · Cart
              · Shop (catalogue + grid) · QuickView (photo gallery) · Bag (drawer + WhatsApp checkout)
-             · Photo (canvas compressor) · Admin (PIN-gated inventory manager + cloud status) · Boot
+             · Hero (live drop counter) · DeepLink (?piece=…) · Photo (canvas compressor)
+             · Admin (Supabase owner login + inventory manager + cloud status) · Boot
    Dual-mode engine:  Supabase keys filled in → LIVE cloud catalogue + cloud photo storage
                       keys left blank        → LOCAL PREVIEW (localStorage + the seed catalogue below)
    Everything animated is transform/opacity only → GPU friendly.
@@ -15,7 +16,6 @@
   const CONFIG = {
     // ▼▼▼ EDIT THESE ▼▼▼ ------------------------------------------------------
     whatsappNumber: '918979460628',   // country code + number, digits only (91 = India). Swap in your friend's number here.
-    adminPin: '1234',                 // PIN for the hidden Admin panel. Change it! (soft lock, see README → Security)
 
     // ☁ SUPABASE CLOUD SYNC — paste both values from Supabase → Project Settings → API.
     //   Leave BOTH blank to run in Local Preview Mode (nothing breaks, edits stay on this device only).
@@ -26,9 +26,13 @@
 
     supabaseTable: 'products',  // table name used by the cloud catalogue
     syncStaleMs: 60000,         // when a customer returns to the tab after this long, quietly re-check the cloud
+    dropNumber: 1,              // shown in the hero badge: "DROP #01 LIVE • 6/8 PIECES AVAILABLE" (bump it for your next drop)
 
     loadDuration: 3.4,          // seconds for the 0 → 100% counter
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+    // Owner session is kept in localStorage under this key until the owner taps LOCK
+    authStorageKey: 'thriftuncle.auth.v1',
 
     // Admin photo uploads are shrunk on a <canvas> before they are stored (cloud) or saved (localStorage ≈5 MB)
     maxPhotos: 6,               // per item
@@ -168,6 +172,7 @@
       root.classList.add('is-docked');
       gsap.set(el.reveals, { clearProps: 'all' });
       el.loader.hidden = true;
+      DeepLink.introFinished();                    // shared ?piece= links open now
     },
 
     /** Fallback: no GSAP (offline / CDN blocked) → show the page immediately. */
@@ -175,6 +180,7 @@
       root.classList.remove('is-loading');
       root.classList.add('is-docked');
       el.loader.hidden = true;
+      DeepLink.introFinished();
     },
 
     /** Interactive 3D tilt + shimmer that follows finger / cursor over the loader. */
@@ -367,6 +373,8 @@
     status: 'local',
     lastSync: null,
     channel: null,
+    session: null,         // Supabase Auth session of the signed-in OWNER (null for every customer)
+    authReady: Promise.resolve(),
 
     init() {
       const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
@@ -376,9 +384,60 @@
       this.status = 'offline';                                     // until the first request succeeds
       try {
         this.sb = window.supabase.createClient(url, key, {
-          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },   // public store: no login sessions
+          // persistSession: the owner stays signed in across refreshes until LOCK. Customers never have a session.
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: CONFIG.authStorageKey },
         });
+        this.authReady = this.startAuth();
       } catch (err) { console.warn('[Thrift Uncle] Supabase could not start:', err); }
+    },
+
+    /* ----- owner auth (Supabase Auth: email + password) ----- */
+    /** Restore a saved owner session, then keep `session` in sync with Supabase (refresh / sign-out elsewhere). */
+    async startAuth() {
+      try {
+        const { data } = await this.sb.auth.getSession();
+        this.session = (data && data.session) || null;
+      } catch (_) { this.session = null; }
+      this.sb.auth.onAuthStateChange((_event, session) => {
+        this.session = session || null;
+        setTimeout(() => Admin.onAuthChange(), 0);                 // defer: never await Supabase inside this callback
+      });
+      Admin.onAuthChange();
+    },
+
+    async signIn(email, password) {
+      if (!this.sb) return { ok: false, msg: 'Cloud library did not load. Check your internet and refresh the page.' };
+      try {
+        const { data, error } = await this.timeout(this.sb.auth.signInWithPassword({ email, password }), 15000);
+        if (error) throw error;
+        this.session = data.session;
+        return { ok: true };
+      } catch (err) { return { ok: false, msg: this.explainAuth(err) }; }
+    },
+
+    /** LOCK: the screen locks instantly; the sign-out request finishes in the background. */
+    signOut() {
+      this.session = null;
+      if (!this.sb) return Promise.resolve();
+      const wipe = () => { try { localStorage.removeItem(CONFIG.authStorageKey); } catch (_) { /* ignore */ } };
+      // scope:'local' = lock THIS device only (your phone locking won't kick your laptop out)
+      return this.timeout(this.sb.auth.signOut({ scope: 'local' }), 8000)
+        .then((r) => { if (r && r.error) wipe(); })
+        .catch(wipe);                                              // offline? still make sure the saved session is gone
+    },
+
+    explainAuth(err) {
+      const m = String((err && err.message) || err || '');
+      if (/invalid login credentials|invalid email or password/i.test(m)) return 'Wrong email or password.';
+      if (/email not confirmed/i.test(m)) return 'This email is not confirmed yet. In Supabase open Authentication → Users and confirm it.';
+      if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+      if (/failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'Could not reach the cloud. Check your internet and try again.';
+      return 'Could not sign in: ' + (m || 'unknown error');
+    },
+
+    /** Every write needs the owner session. RLS enforces it on the server; this just gives a clean message first. */
+    requireOwner() {
+      return this.session ? null : { ok: false, msg: 'Your owner session ended. Tap LOCK, then sign in again.' };
     },
 
     /* ----- plumbing ----- */
@@ -407,9 +466,9 @@
       const code = String((err && (err.code || err.statusCode)) || '');
       if (code === '23505') return 'That item ID already exists. Refresh the catalogue and try again.';
       if (/row-level security|violates row|permission denied|not authorized|unauthorized/i.test(m) || ['42501', '401', '403'].includes(code))
-        return 'Supabase blocked this change. Re-run the SQL from README step 3 (and step 4 for photos).';
-      if (/bucket not found/i.test(m)) return `Storage bucket "${CONFIG.storageBucket}" was not found. Create it in Supabase (README step 4).`;
-      if (/does not exist|could not find the table|schema cache/i.test(m)) return `The "${CONFIG.supabaseTable}" table was not found. Run the SQL from README step 3.`;
+        return 'Supabase blocked this change. Tap LOCK and sign in again. If it keeps happening, re-run the SQL from README step 4.';
+      if (/bucket not found/i.test(m)) return `Storage bucket "${CONFIG.storageBucket}" was not found. Re-run the SQL from README step 4.`;
+      if (/does not exist|could not find the table|schema cache/i.test(m)) return `The "${CONFIG.supabaseTable}" table was not found. Run the SQL from README step 4.`;
       if (/failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'Could not reach the cloud. Check your internet and try again.';
       return 'Cloud error: ' + (m || 'unknown');
     },
@@ -427,24 +486,28 @@
       return this.call((sb) => sb.from(CONFIG.supabaseTable).select('*').order('created_at', { ascending: false }));
     },
     async insert(product) {
+      const g = this.requireOwner(); if (g) return g;
       const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).insert(this.toRow(product)).select('id'));
-      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Supabase blocked this change. Re-run the SQL from README step 3.' } : r;
+      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Supabase blocked this change. Tap LOCK and sign in again, or re-run the SQL from README step 4.' } : r;
     },
     /** Bulk insert (seeding). created_at is staggered so the cloud order matches the order of the list. */
-    insertMany(list) {
+    async insertMany(list) {
+      const g = this.requireOwner(); if (g) return g;
       const base = Date.now();
       const rows = list.map((p, i) => ({ ...this.toRow(p), created_at: new Date(base - i * 1000).toISOString() }));
       return this.call((sb) => sb.from(CONFIG.supabaseTable).insert(rows).select('id'));
     },
     async update(id, patch) {
+      const g = this.requireOwner(); if (g) return g;
       // .select() lets us notice a silent RLS block (0 rows changed, no error)
       const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).update(patch).eq('id', id).select('id'));
-      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Nothing was updated. The item may be gone, or Supabase blocked it (README step 3).' } : r;
+      return r.ok && !(r.data && r.data.length) ? { ok: false, msg: 'Nothing was updated. The item may be gone, or your owner session ended (tap LOCK and sign in again).' } : r;
     },
     async remove(product) {
+      const g = this.requireOwner(); if (g) return g;
       const r = await this.call((sb) => sb.from(CONFIG.supabaseTable).delete().eq('id', product.id).select('id'));
       if (!r.ok) return r;
-      if (!(r.data && r.data.length)) return { ok: false, msg: 'Nothing was deleted. Supabase blocked it (README step 3).' };
+      if (!(r.data && r.data.length)) return { ok: false, msg: 'Nothing was deleted. Your owner session may have ended (tap LOCK and sign in again).' };
       this.removeFiles(product.images);                            // best-effort photo clean-up, never blocks
       return r;
     },
@@ -463,6 +526,7 @@
     },
     /** Upload one compressed JPEG blob → { ok, url } (permanent public URL). */
     async uploadPhoto(productId, blob, n) {
+      const g = this.requireOwner(); if (g) return g;
       const path = `${productId}/${Date.now().toString(36)}-${n + 1}.jpg`;
       const r = await this.call((sb) => sb.storage.from(CONFIG.storageBucket)
         .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }), 60000);
@@ -494,8 +558,9 @@
 
     has(id) { return this.items.some((p) => p.id === id); },
     add(product) {
-      if (this.has(product.id)) return false;
-      this.items.push(product);
+      const current = Shop.get(product.id);
+      if (!current || current.isSoldOut || this.has(current.id)) return false;
+      this.items.push(current);
       this._changed(true);
       return true;
     },
@@ -646,6 +711,7 @@
     active: 'all',
     cards: [],
     io: null,
+    synced: true,          // false until the first live catalogue answer arrives (cloud mode); DeepLink waits for it
     loading: false,        // cloud mode: waiting for the very first catalogue (nothing cached yet)
     failed: false,         // cloud mode: could not load anything at all
     syncing: null,         // in-flight sync promise (so overlapping refreshes share one request)
@@ -662,6 +728,7 @@
       if (!this.grid) return;
 
       this.seed = JSON.parse(JSON.stringify(this.products));   // pristine copy (used for cloud seeding)
+      this.synced = !Cloud.enabled;
       this.load();
       U.imageFallback(this.grid);
       this.setupReveal();
@@ -734,6 +801,8 @@
           if (wasLoading) this.applyFilter(this.active);           // swap "Loading…" for the right message
           Admin.onCatalogChange();
           if (!silent) Toast.show(res.msg, 3600);
+          this.synced = true;
+          DeepLink.tryOpen();
           return { ok: false, msg: res.msg };
         }
 
@@ -745,6 +814,8 @@
         if (changed) { this.products = list; this.save(); }
         if (!Cart.restored) Cart.restore();                        // bag waits for the first real catalogue
         if (changed || wasLoading) this.refresh(); else Admin.onCatalogChange();
+        this.synced = true;
+        DeepLink.tryOpen();                                        // a shared ?piece= link may have been waiting for this
         Cloud.subscribe(() => {                                    // owner changed something → re-sync (debounced)
           clearTimeout(this.rtTimer);
           this.rtTimer = setTimeout(() => this.syncCloud({ silent: true }), 500);
@@ -839,6 +910,7 @@
       this.grid.innerHTML = this.products.map((p) => this.cardHTML(p)).join('');
       this.cards = [...this.grid.querySelectorAll('.card')];
       this.syncButtons();
+      Hero.update();                                            // live "x/y pieces available" badge follows every catalogue change
     },
 
     /* ---------- scroll reveal: ONE observer, each card revealed once ---------- */
@@ -923,11 +995,80 @@
         if (!product || product.isSoldOut) return;
         U.tap(btn);
         if (Cart.has(product.id)) Cart.remove(product.id);
-        else { Cart.add(product); Toast.show('Added to your bag'); }
+        else if (Cart.add(product)) Toast.show('Added to your bag');
       });
 
       // Single source of truth: any cart change (grid, quick-view, bag drawer) refreshes buttons
       document.addEventListener('cart:change', () => this.syncButtons());
+    },
+  };
+
+  /* ==========================================================
+     HERO  (live drop counter in the hero badge)
+     "● DROP #01 LIVE • 6/8 PIECES AVAILABLE" — recomputed from Shop.products on every catalogue change,
+     so marking SOLD OUT / adding a piece (here or from another device via realtime) updates it automatically.
+     States → CSS:  live (pulsing dot) · low (≤ 2 left, faster pulse) · out (dim dot) · default (no catalogue yet).
+     ========================================================== */
+  const Hero = {
+    DEFAULT_TEXT: '1 OF 1 CURATED ARCHIVE • INDIA',
+    last: '',
+
+    update() {
+      this.badge = this.badge || $('#dropBadge');
+      this.textEl = this.textEl || $('#dropBadgeText');
+      if (!this.badge || !this.textEl) return;
+
+      const total = Shop.products.length;
+      const avail = Shop.products.filter((p) => !p.isSoldOut).length;
+      const n = U.pad2(CONFIG.dropNumber);
+      let state = 'default', text = this.DEFAULT_TEXT;
+      if (total) {
+        state = avail === 0 ? 'out' : avail <= 2 ? 'low' : 'live';
+        text = avail === 0 ? `DROP #${n} SOLD OUT • 0/${total} PIECES AVAILABLE` : `DROP #${n} LIVE • ${avail}/${total} PIECES AVAILABLE`;
+      }
+
+      this.badge.dataset.state = state;
+      if (text === this.last) return;
+      const animate = !!this.last && !CONFIG.reducedMotion && this.textEl.animate;
+      this.last = text;
+      this.textEl.textContent = text;
+      if (animate) {                                           // tiny settle-in on change (opacity + transform only)
+        this.textEl.animate(
+          [{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' }
+        );
+      }
+    },
+  };
+
+  /* ==========================================================
+     DEEP LINK  (?piece=tu-001 → opens that piece's Quick-View right after the intro)
+     - Waits for BOTH the intro to finish and the catalogue to be known. In cloud mode a brand-new piece may not be
+       in a visitor's cached copy yet, so a miss waits for the first live answer before giving up.
+     - Only ids made of letters / digits / - / _ are accepted (anything else is ignored).
+     ========================================================== */
+  const DeepLink = {
+    id: null, introDone: false, done: false,
+
+    init() {
+      let raw = '';
+      try { raw = new URLSearchParams(window.location.search).get('piece') || ''; } catch (_) { raw = ''; }
+      this.id = /^[\w-]{1,40}$/.test(raw) ? raw : null;
+    },
+
+    /** Public share URL for a piece (works on a domain, on localhost and from a file). */
+    url(id) { return window.location.href.split(/[?#]/)[0] + '?piece=' + encodeURIComponent(id); },
+
+    introFinished() { this.introDone = true; this.tryOpen(); },
+
+    tryOpen() {
+      if (!this.id || this.done || !this.introDone) return;
+      const piece = Shop.get(this.id);
+      if (!piece && !Shop.synced) return;                      // might still arrive with the live catalogue
+      this.done = true;
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (_) { /* file:// etc. */ }
+      if (piece) QuickView.open(piece.id);
+      else Toast.show('That piece is no longer in the drop.', 3600);
     },
   };
 
@@ -947,7 +1088,7 @@
       Object.assign(this, {
         track: q('#qvTrack'), thumbs: q('#qvThumbs'), dots: q('#qvDots'), count: q('#qvCount'), status: q('#qvStatus'),
         eyebrow: q('#qvEyebrow'), title: q('#qvTitle'), size: q('#qvSize'), cond: q('#qvCond'), cat: q('#qvCat'),
-        fit: q('#qvFit'), price: q('#qvPrice'), addBtn: q('#qvAdd'), bagBtn: q('#qvBag'), prev: q('#qvPrev'), next: q('#qvNext'),
+        fit: q('#qvFit'), price: q('#qvPrice'), addBtn: q('#qvAdd'), bagBtn: q('#qvBag'), prev: q('#qvPrev'), next: q('#qvNext'), shareBtn: q('#qvShare'),
       });
 
       this.layer = Layers.create(rootEl, { onClose: () => this.teardown() });
@@ -963,6 +1104,7 @@
       });
 
       this.addBtn.addEventListener('click', () => this.toggleBag());
+      this.shareBtn.addEventListener('click', () => this.share());
       this.bagBtn.addEventListener('click', () => { this.layer.close(); Bag.layer.open(el.cartBtn); });
       document.addEventListener('cart:change', () => this.syncCTA());
     },
@@ -1031,12 +1173,28 @@
       this.track.scrollTo({ left: i * this.track.clientWidth, behavior: U.smooth() });
     },
 
+    /** SHARE PIECE ↗ — native share sheet on phones, otherwise copy the direct link. */
+    async share() {
+      const p = this.product;
+      if (!p) return;
+      U.tap(this.shareBtn);
+      const url = DeepLink.url(p.id);
+      const data = { title: `${p.title} — Thrift Uncle`, text: `${p.title} • ${U.price(p.price)} • Size ${p.size}. 1 of 1 at Thrift Uncle.`, url };
+      const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (navigator.share && touch) {
+        try { await navigator.share(data); return; }
+        catch (err) { if (err && err.name === 'AbortError') return; /* cancelled on purpose → stay quiet; other errors fall back to copy */ }
+      }
+      const ok = await U.copy(url);
+      Toast.show(ok ? 'Piece link copied' : `Could not copy. Link: ${url}`, ok ? 2400 : 6000);
+    },
+
     toggleBag() {
       const p = this.product;
       if (!p || p.isSoldOut) return;
       U.tap(this.addBtn);
       if (Cart.has(p.id)) Cart.remove(p.id);
-      else { Cart.add(p); Toast.show('Added to your bag'); }
+      else if (Cart.add(p)) Toast.show('Added to your bag');
     },
 
     /** Status tag, price, and the add / in-bag state. */
@@ -1164,6 +1322,11 @@
         Toast.show(ok ? 'Order summary copied. Paste it in WhatsApp.' : 'Could not copy. Use the WhatsApp button instead.', 3200);
         return;
       }
+      const number = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
+      if (!/^[1-9]\d{7,14}$/.test(number)) {
+        this.errEl.textContent = 'WhatsApp checkout is not configured. Please contact the store.';
+        return;
+      }
       // A real <a target=_blank> click is the most popup-blocker-proof way to open WhatsApp
       const a = document.createElement('a');
       a.href = Cart.whatsappURL(c);
@@ -1232,10 +1395,13 @@
   };
 
   /* ==========================================================
-     ADMIN  (PIN-gated no-code inventory manager)
+     ADMIN  (owner-login-gated no-code inventory manager)
      Add items (with photo uploads) · mark AVAILABLE / SOLD OUT · delete · cloud status · backup.
      Cloud mode: every action writes to Supabase first, so changes go live on every customer's phone.
-     NOTE: the PIN is a soft lock (it lives in this file). It keeps casual visitors out, nothing more. See README → Security.
+     SECURITY: there is no PIN or secret in this file. The owner signs in with Supabase Auth (email + password); the database
+     and photo bucket only accept writes from that signed-in owner (Row Level Security, see README). The login screen is a
+     convenience, the real lock lives on the server, so DevTools tricks cannot bypass it.
+     Local Preview Mode (no Supabase keys): nothing is shared with anyone, so the panel opens without a login.
      ========================================================== */
   const Admin = {
     layer: null,
@@ -1245,7 +1411,8 @@
     armTimer: 0,
     working: false,        // an inventory / upload action is in flight (prevents double taps)
     saving: false,
-    fails: 0, lockUntil: 0,
+    fails: 0, lockUntil: 0,   // client-side cool-down after repeated wrong passwords (Supabase rate-limits server-side too)
+    signing: false,
 
     init() {
       const rootEl = $('#admin');
@@ -1253,7 +1420,7 @@
       this.rootEl = rootEl;
       const q = (s) => rootEl.querySelector(s);
       Object.assign(this, {
-        gate: q('#adminGate'), pin: q('#adminPin'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
+        gate: q('#adminGate'), email: q('#adminEmail'), pass: q('#adminPass'), gateBtn: q('#gateSubmit'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
         tabs: [...rootEl.querySelectorAll('.tab')],
         panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData') },
         form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'),
@@ -1275,7 +1442,7 @@
         }
       });
 
-      this.gate.addEventListener('submit', (e) => { e.preventDefault(); this.tryPin(); });
+      this.gate.addEventListener('submit', (e) => { e.preventDefault(); this.tryLogin(); });
       this.lockBtn.addEventListener('click', () => this.lock());
       this.tabs.forEach((t) => t.addEventListener('click', () => this.showTab(t.dataset.tab)));
 
@@ -1296,44 +1463,73 @@
       this.seedBtn.addEventListener('click', () => this.seedCloud());
     },
 
-    /* ---------- open / lock ---------- */
+    /* ---------- open / sign in / lock ---------- */
     toggle(trigger) { if (this.layer.isOpen) this.layer.close(); else this.layer.open(trigger); },
 
+    /** Cloud mode → only a signed-in owner. Local Preview Mode → open (nothing here can affect other people). */
+    isOwner() { return !Cloud.enabled || !!Cloud.session; },
+
     sync() {
-      let ok = false;
-      try { ok = sessionStorage.getItem('thriftuncle.admin') === '1'; } catch (_) { ok = false; }
+      const ok = this.isOwner();
       this.unlocked = ok;
       this.gate.hidden = ok;
       this.consoleEl.hidden = !ok;
-      this.lockBtn.hidden = !ok;
-      this.pin.value = ''; this.gateErr.textContent = '';
+      this.lockBtn.hidden = !ok || !Cloud.enabled;       // nothing to sign out of in Local Preview Mode
+      this.pass.value = ''; this.gateErr.textContent = '';
       if (ok) this.showTab(this.activeTab || 'add');
     },
 
-    tryPin() {
+    /** Supabase told us the session changed (restored on load, signed out, expired). Only react when lock state flips. */
+    onAuthChange() {
+      if (!this.layer) return;
+      const ok = this.isOwner();
+      if (ok === this.unlocked) return;
+      if (this.layer.isOpen) {
+        this.sync();
+        if (!ok) this.email.focus({ preventScroll: true });
+      } else this.unlocked = ok;
+    },
+
+    async tryLogin() {
+      if (this.signing) return;
       const now = Date.now();
       if (now < this.lockUntil) { this.gateErr.textContent = `Too many tries. Wait ${Math.ceil((this.lockUntil - now) / 1000)}s.`; return; }
-      if (this.pin.value.trim() === String(CONFIG.adminPin)) {
+      const email = this.email.value.trim();
+      const password = this.pass.value;
+      if (!email || !password) { this.gateErr.textContent = 'Enter your email and password.'; (email ? this.pass : this.email).focus(); return; }
+
+      this.signing = true;
+      this.gateBtn.disabled = true;
+      const label = this.gateBtn.querySelector('.btn__label');
+      label.textContent = 'SIGNING IN…';
+      this.gateErr.textContent = '';
+      const res = await Cloud.signIn(email, password);
+      this.signing = false;
+      this.gateBtn.disabled = false;
+      label.textContent = 'SIGN IN';
+
+      if (res.ok) {
         this.fails = 0;
-        try { sessionStorage.setItem('thriftuncle.admin', '1'); } catch (_) { /* session-only unlock is optional */ }
         this.sync();
         const first = this.tabs[0];
         if (first) first.focus({ preventScroll: true });
+        Toast.show('Signed in');
         return;
       }
-      this.pin.value = '';
-      if (++this.fails >= 5) { this.fails = 0; this.lockUntil = now + 30000; this.gateErr.textContent = 'Too many tries. Locked for 30 seconds.'; }
-      else this.gateErr.textContent = 'Wrong PIN.';
+      this.pass.value = '';
+      if (++this.fails >= 5) { this.fails = 0; this.lockUntil = Date.now() + 30000; this.gateErr.textContent = 'Too many tries. Locked for 30 seconds.'; }
+      else this.gateErr.textContent = res.msg;
       if (!CONFIG.reducedMotion && this.gate.animate) {
         this.gate.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
       }
-      this.pin.focus();
+      this.pass.focus();
     },
 
+    /** LOCK = real Supabase sign-out (the saved session is removed from this device). */
     lock() {
-      try { sessionStorage.removeItem('thriftuncle.admin'); } catch (_) { /* ignore */ }
+      Cloud.signOut();                                   // clears Cloud.session immediately, finishes the request in the background
       this.sync();
-      this.pin.focus({ preventScroll: true });
+      this.email.focus({ preventScroll: true });
     },
 
     showTab(name) {
@@ -1543,7 +1739,7 @@
       const when = Cloud.lastSync ? Cloud.lastSync.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
       this.note.textContent =
         empty ? 'The cloud catalogue is empty. Tap “Seed starter items” to add the starter pieces, or use Add Item.'
-        : st === 'live' ? `Every change you make goes live on customers’ phones instantly. Last synced ${when}.`
+        : st === 'live' ? `Signed in as ${Cloud.session && Cloud.session.user ? Cloud.session.user.email : 'owner'}. Every change you make goes live on customers’ phones instantly. Last synced ${when}.`
         : st === 'offline' ? 'Can’t reach the cloud right now. Customers on this device see the last saved copy. Tap Refresh to try again.'
         : 'Changes are saved on this device only. Add your Supabase keys in script.js to go live for everyone.';
       this.seedBtn.hidden = !empty;
@@ -1585,7 +1781,7 @@
     },
   };
 
-  window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, QuickView, Bag, Admin };   // handy for the console / future milestones
+  window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, Hero, DeepLink, QuickView, Bag, Admin };   // handy for the console / future milestones
 
   /* ==========================================================
      BOOT
@@ -1593,6 +1789,7 @@
   function boot() {
     Cart.setCount(0);
     Layers.init();
+    DeepLink.init();                   // read ?piece=… (opens after the intro)
     Cloud.init();                      // decides Cloud vs Local Preview mode from CONFIG
     Shop.init();                       // grid renders even if GSAP fails to load (cloud mode: from the cached copy)
     if (!Cloud.enabled || Shop.products.length) Cart.restore();   // bag survives a refresh (cloud + nothing cached: restored after first sync)
