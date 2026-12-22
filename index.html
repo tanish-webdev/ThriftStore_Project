@@ -307,7 +307,8 @@
         </div>
         <p class="bag__err" id="bagErr" role="alert"></p>
         <p class="bag__ship">Prepaid UPI • Pan-India Shipping confirmed on WhatsApp</p>
-        <button class="btn btn--block" id="bagOrder" type="button"><span class="btn__label">ORDER ON WHATSAPP ↗</span></button>
+        <button class="btn btn--block" id="bagUpi" type="button"><span class="btn__label">PAY VIA UPI (INSTANT QR)</span></button>
+        <button class="abtn abtn--lg bag__wa" id="bagOrder" type="button"><span class="abtn__label">ORDER ON WHATSAPP ↗</span></button>
         <div class="bag__sec">
           <button class="abtn abtn--lg" id="bagCopy" type="button"><span class="abtn__label">COPY ORDER SUMMARY</span></button>
           <button class="linkbtn" id="bagClear" type="button">Clear bag</button>
@@ -354,6 +355,7 @@
         <div class="tabs" role="tablist" aria-label="Admin sections">
           <button class="tab is-active" type="button" role="tab" id="tabBtnAdd"   data-tab="add"   aria-selected="true"  aria-controls="tabAdd" data-autofocus>ADD ITEM</button>
           <button class="tab"           type="button" role="tab" id="tabBtnStock" data-tab="stock" aria-selected="false" aria-controls="tabStock">INVENTORY</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnOrders" data-tab="orders" aria-selected="false" aria-controls="tabOrders">ORDERS</button>
           <button class="tab"           type="button" role="tab" id="tabBtnData"  data-tab="data"  aria-selected="false" aria-controls="tabData">DATA</button>
         </div>
 
@@ -423,6 +425,12 @@
             <ul class="stock" id="stockList"></ul>
           </section>
 
+          <!-- TAB: UPI orders -->
+          <section id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" hidden>
+            <p class="stock__sum" id="ordersSum" role="status"></p>
+            <ul class="orders" id="ordersList"></ul>
+          </section>
+
           <!-- TAB: Cloud & store status (owner-friendly, no code) -->
           <section id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
             <p class="cloudbadge" id="cloudBadge" role="status"></p>
@@ -441,6 +449,37 @@
     </aside>
   </div>
 
+  <!-- UPI payment sheet -->
+  <div class="layer layer--sheet layer--pay" id="pay" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <section class="panel panel--sheet pay" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="payTitle">PAY VIA UPI <small id="payCode"></small></h2>
+        <button class="x" type="button" data-close aria-label="Close payment">✕</button>
+      </header>
+      <div class="pay__body">
+        <p class="pay__amount chrome-text" id="payAmount"></p>
+        <div class="pay__step" id="payForm">
+          <p class="pay__note">Pay the exact amount including paise for instant auto-verification.</p>
+          <div class="pay__qr" id="payQr"></div>
+          <a class="btn btn--block" id="payApp" href="#"><span class="btn__label">OPEN UPI APP (GPAY / PHONEPE / PAYTM) ↗</span></a>
+          <button class="abtn abtn--lg" id="payCopy" type="button"><span class="abtn__label">COPY UPI ID</span></button>
+          <label class="field">
+            <span class="field__label">12-DIGIT UPI REF / UTR NUMBER</span>
+            <input class="input" id="payUtr" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Shown in your UPI app after paying">
+          </label>
+          <button class="btn btn--block" id="paySubmit" type="button"><span class="btn__label">SUBMIT &amp; VERIFY ORDER</span></button>
+        </div>
+        <div class="pay__step" id="payDone" hidden>
+          <p class="pay__status" id="payStatus" role="status"></p>
+          <p class="pay__note" id="payInfo"></p>
+        </div>
+        <p class="bag__err" id="payErr" role="alert"></p>
+        <a class="abtn abtn--lg pay__receipt" id="payReceipt" target="_blank" rel="noopener noreferrer" hidden><span class="abtn__label">SEND RECEIPT ON WHATSAPP ↗</span></a>
+      </div>
+    </section>
+  </div>
+
   <!-- Toast (polite live region) -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -448,6 +487,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <!-- Supabase JS v2 (cloud database + image storage). Only used when CONFIG.supabaseUrl / supabaseAnonKey are filled in -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- QR generator; script.js falls back to qrious if this one fails -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

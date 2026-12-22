@@ -1166,3 +1166,31 @@ select.input {
 @media (prefers-reduced-motion: reduce) {
   .badge__mark { animation: none !important; }
 }
+
+/* ---------- 12. UPI CHECKOUT + ORDERS ---------- */
+.bag__wa { width: 100%; margin-top: 10px; }
+.layer--pay { z-index: 1200; }
+.panel--sheet.pay { display: flex; flex-direction: column; height: auto; max-height: 92vh; max-height: 92dvh; }
+@media (min-width: 820px) { .panel--sheet.pay { width: min(100%, 440px); } }
+.pay__body { overflow-y: auto; min-height: 0; padding: 18px var(--pad) calc(22px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; }
+.pay__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.pay__amount { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); }
+.pay__note { color: var(--silver-dim); font-size: .85rem; }
+.pay__qr { justify-self: center; display: grid; place-items: center; width: 244px; min-height: 244px; padding: 12px; background: #fff; color: #070709; border-radius: 12px; font-size: .8rem; }
+.pay__qr img, .pay__qr canvas { max-width: 100%; }
+.pay .field { text-align: left; }
+.pay a.btn, .pay__receipt { text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.pay__status { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; padding-top: 12px; }
+.pay__status.is-paid { color: #9fd8b4; }
+.tabs .tab { letter-spacing: .08em; }
+.orders { list-style: none; display: grid; gap: 12px; }
+.order { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--obsidian-2); font-size: .85rem; overflow-wrap: anywhere; }
+.order__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.order__badge { font-size: 10px; letter-spacing: .16em; padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; }
+.order__badge.is-pending { color: #d9c48f; }
+.order__badge.is-paid { color: #9fd8b4; }
+.order__badge.is-cancelled { color: #c7a4aa; }
+.order__amt { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+.order__dim { color: var(--silver-dim); }
+.order__btns { display: grid; gap: 8px; margin-top: 6px; }
+.order__btns .abtn { min-height: 46px; }

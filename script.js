@@ -16,6 +16,9 @@
   const CONFIG = {
     // ▼▼▼ EDIT THESE ▼▼▼ ------------------------------------------------------
     whatsappNumber: '918979460628',   // country code + number, digits only (91 = India). Swap in your friend's number here.
+    upiId: '8171204902@axl',             // owner's UPI ID (UPI checkout stays disabled until you change this)
+    upiName: 'Thrift Uncle',           // payee display name
+    ordersTable: 'orders',
 
     // ☁ SUPABASE CLOUD SYNC — paste both values from Supabase → Project Settings → API.
     //   Leave BOTH blank to run in Local Preview Mode (nothing breaks, edits stay on this device only).
@@ -1255,6 +1258,7 @@
       });
 
       $('#bagOrder').addEventListener('click', () => this.checkout('whatsapp'));
+      $('#bagUpi').addEventListener('click', () => this.checkout('upi'));
       $('#bagCopy').addEventListener('click', () => this.checkout('copy'));
       $('#bagClear').addEventListener('click', () => { Cart.clear(); Toast.show('Bag cleared'); });
       $('#bagForm').addEventListener('submit', (e) => { e.preventDefault(); this.checkout('whatsapp'); });
@@ -1322,6 +1326,7 @@
         Toast.show(ok ? 'Order summary copied. Paste it in WhatsApp.' : 'Could not copy. Use the WhatsApp button instead.', 3200);
         return;
       }
+      if (mode === 'upi') { UpiPay.start(c, $('#bagUpi')); return; }
       const number = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
       if (!/^[1-9]\d{7,14}$/.test(number)) {
         this.errEl.textContent = 'WhatsApp checkout is not configured. Please contact the store.';
@@ -1422,7 +1427,7 @@
       Object.assign(this, {
         gate: q('#adminGate'), email: q('#adminEmail'), pass: q('#adminPass'), gateBtn: q('#gateSubmit'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
         tabs: [...rootEl.querySelectorAll('.tab')],
-        panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData') },
+        panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData'), orders: q('#tabOrders') },
         form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'),
         stockList: q('#stockList'), stockSum: q('#stockSum'),
         badge: q('#cloudBadge'), stats: q('#dataStats'), note: q('#dataNote'),
@@ -1484,6 +1489,7 @@
       if (!this.layer) return;
       const ok = this.isOwner();
       if (ok === this.unlocked) return;
+      if (!ok) Orders.stop();
       if (this.layer.isOpen) {
         this.sync();
         if (!ok) this.email.focus({ preventScroll: true });
@@ -1528,6 +1534,7 @@
     /** LOCK = real Supabase sign-out (the saved session is removed from this device). */
     lock() {
       Cloud.signOut();                                   // clears Cloud.session immediately, finishes the request in the background
+      Orders.stop();
       this.sync();
       this.email.focus({ preventScroll: true });
     },
@@ -1543,6 +1550,7 @@
       Object.entries(this.panes).forEach(([k, pane]) => { pane.hidden = k !== name; });
       if (name === 'stock') this.renderStock();
       if (name === 'data') this.renderData();
+      if (name === 'orders') Orders.open();
       const body = this.rootEl.querySelector('.console__body');
       if (body) body.scrollTop = 0;
     },
@@ -1781,6 +1789,249 @@
     },
   };
 
+  /* ==========================================================
+     UPI PAY  (unique-paise QR → UTR → server-side verification)
+     Customers cannot read the orders table. They learn the status of THEIR order only,
+     through a random UUID: Realtime broadcast + a polling backup.
+     ========================================================== */
+  const money = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+  const rand = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+  const UpiPay = {
+    KEY: 'thriftuncle.upi.v1',   // survives the reload some phones do after switching to a UPI app
+    TTL: 30 * 60 * 1000,
+    s: null, channel: null, timer: 0, busy: false,
+
+    init() {
+      this.layer = Layers.create($('#pay'), { onOpen: () => this.watch(), onClose: () => this.unwatch() });
+      $('#payCopy').addEventListener('click', async () => Toast.show(await U.copy(CONFIG.upiId) ? 'UPI ID copied' : 'UPI ID: ' + CONFIG.upiId, 3600));
+      $('#paySubmit').addEventListener('click', () => this.submit());
+      $('#payUtr').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); e.target.removeAttribute('aria-invalid'); $('#payErr').textContent = ''; });
+    },
+
+    start(customer, trigger) {
+      const fail = (m) => { Bag.errEl.textContent = m; };
+      if (!Cloud.enabled || !Cloud.sb) return fail('UPI checkout needs the live store. Please order on WhatsApp.');
+      if (!CONFIG.upiId || CONFIG.upiId === 'merchant@upi') return fail('UPI payment is not set up yet. Please order on WhatsApp.');
+      const bagKey = Cart.items.map((p) => p.id).sort().join();
+      const saved = Store.read(this.KEY, null);
+      // Reuse the same code + amount so a customer who already paid can still submit
+      if (saved && saved.bagKey === bagKey && Date.now() - saved.at < this.TTL && saved.status !== 'cancelled') {
+        this.s = saved;
+        if (!saved.submitted) this.s.customer = customer;
+      } else {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const base = Cart.total();
+        this.s = {
+          id: uuid(), at: Date.now(), bagKey, customer, base,
+          code: 'TU-' + Array.from({ length: 4 }, () => chars[rand(36)]).join(''),
+          exact: ((Math.round(base * 100) + 1 + rand(99)) / 100).toFixed(2),
+          items: Cart.items.map((p) => ({ id: p.id, title: p.title, size: p.size, price: p.price })),
+          utr: '', submitted: false, status: 'pending',
+        };
+        $('#payUtr').value = '';
+      }
+      this.save();
+      this.render();
+      this.layer.open(trigger);
+    },
+
+    save() { Store.write(this.KEY, this.s); },
+
+    uri() {
+      return `upi://pay?pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.upiName)}&am=${this.s.exact}&cu=INR&tn=${encodeURIComponent(this.s.code)}`;
+    },
+
+    drawQR(text) {
+      const box = $('#payQr');
+      box.textContent = '';
+      const opts = { width: 220, height: 220 };
+      const backup = () => {
+        const canvas = document.createElement('canvas');
+        new window.QRious({ element: canvas, value: text, size: 220, level: 'M' });
+        box.appendChild(canvas);
+      };
+      const none = () => { box.textContent = 'QR could not load. Use the Open UPI App button or copy the UPI ID.'; };
+      try {
+        if (window.QRCode) { new window.QRCode(box, { text, ...opts, correctLevel: window.QRCode.CorrectLevel.M }); return; }
+        if (window.QRious) { backup(); return; }
+      } catch (_) { box.textContent = ''; }
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
+      script.onload = () => { box.textContent = ''; backup(); };
+      script.onerror = none;
+      document.head.appendChild(script);
+    },
+
+    render() {
+      const s = this.s, paid = s.status === 'paid', dead = s.status === 'cancelled';
+      $('#payCode').textContent = s.code;
+      $('#payAmount').textContent = money(s.exact);
+      $('#payForm').hidden = s.submitted;
+      $('#payDone').hidden = !s.submitted;
+      $('#payErr').textContent = '';
+      if (!s.submitted) { this.drawQR(this.uri()); $('#payApp').href = this.uri(); $('#payReceipt').hidden = true; return; }
+      $('#payStatus').textContent = paid ? 'PAYMENT VERIFIED — PIECE LOCKED!' : dead ? 'ORDER NOT APPROVED' : 'VERIFYING YOUR PAYMENT…';
+      $('#payStatus').classList.toggle('is-paid', paid);
+      $('#payInfo').textContent = paid ? 'Your piece is yours. Send the receipt so we can arrange shipping.'
+        : dead ? 'If money left your account, send the receipt on WhatsApp so we can check or refund it.'
+        : 'Order received. You can send the receipt now; verification can take a few minutes.';
+      this.receipt();
+    },
+
+    receipt() {
+      const s = this.s, c = s.customer;
+      const text = ['*THRIFT UNCLE — UPI RECEIPT*', `Order: ${s.code}`,
+        ...s.items.map((p, i) => `${i + 1}. ${p.title} (Size ${p.size}, Ref ${p.id})`),
+        `*Amount paid: ${money(s.exact)}*`, `UTR: ${s.utr}`,
+        `Status: ${s.status === 'paid' ? 'Verified' : 'Awaiting verification'}`,
+        `Name: ${c.name}`, `Delivery: ${c.city}`, ...(c.ig ? [`Instagram: @${c.ig}`] : [])].join('\n');
+      const a = $('#payReceipt');
+      a.href = `https://wa.me/${String(CONFIG.whatsappNumber).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+      a.hidden = false;
+    },
+
+    async submit() {
+      if (this.busy) return;
+      const input = $('#payUtr'), utr = input.value.trim();
+      if (!/^\d{12}$/.test(utr)) { input.setAttribute('aria-invalid', 'true'); $('#payErr').textContent = 'Enter the 12-digit UTR from your UPI app.'; input.focus(); return; }
+      this.busy = true;
+      $('#paySubmit').disabled = true;
+      const s = this.s, c = s.customer;
+      s.utr = utr;
+      // No .select() here: the public may insert but never read
+      const res = await Cloud.call((sb) => sb.from(CONFIG.ordersTable).insert({
+        id: s.id, order_code: s.code, status: 'pending', customer_name: c.name, customer_city: c.city,
+        customer_ig: c.ig || null, items: s.items, base_amount: s.base, exact_amount: s.exact, utr,
+      }));
+      // A timed-out first attempt may have succeeded, so check before reporting failure
+      const exists = res.ok || !!(await this.check());
+      this.busy = false;
+      $('#paySubmit').disabled = false;
+      if (!exists) {
+        this.save(); this.receipt();
+        $('#payErr').textContent = 'We could not record your order. Do not pay again. Retry, or send the receipt on WhatsApp.';
+        return;
+      }
+      s.submitted = true;
+      this.save(); this.render(); this.watch();
+    },
+
+    async check() {
+      const res = await Cloud.call((sb) => sb.rpc('order_status', { p_id: this.s.id }));
+      if (res.ok && res.data) this.apply(res.data);
+      return res.ok && res.data;
+    },
+
+    apply(status) {
+      const s = this.s;
+      if (!s || s.status === status) return;
+      s.status = status;
+      if (status === 'pending') return;
+      s.submitted = true;
+      this.save(); this.render(); this.unwatch();
+      if (status === 'paid') {
+        s.items.forEach((p) => Cart.remove(p.id));
+        Store.drop(this.KEY);
+        Shop.syncCloud({ silent: true });
+      }
+    },
+
+    watch() {
+      this.unwatch();
+      if (!this.s || !this.s.submitted || this.s.status !== 'pending') return;
+      try {
+        this.channel = Cloud.sb.channel('order:' + this.s.id)
+          .on('broadcast', { event: 'status' }, () => this.check())   // re-check the server; never trust the message itself
+          .subscribe();
+      } catch (_) { /* polling below still works */ }
+      this.timer = setInterval(() => this.check(), 5000);
+      this.check();
+    },
+
+    unwatch() {
+      clearInterval(this.timer);
+      if (this.channel) { Cloud.sb.removeChannel(this.channel); this.channel = null; }
+    },
+  };
+
+  /* ==========================================================
+     ORDERS  (owner tab: live list, mark paid, reject)
+     ========================================================== */
+  const Orders = {
+    rows: [], channel: null, armed: null, busy: false,
+
+    init() {
+      this.list = $('#ordersList');
+      this.sum = $('#ordersSum');
+      this.list.addEventListener('click', (e) => this.onClick(e));
+    },
+
+    open() {
+      if (!Cloud.enabled || !Cloud.session) { this.sum.textContent = 'Orders need cloud mode and an owner sign-in.'; return; }
+      if (!this.channel) {
+        this.channel = Cloud.sb.channel('thriftuncle-orders')
+          .on('postgres_changes', { event: '*', schema: 'public', table: CONFIG.ordersTable }, () => this.load())
+          .subscribe();
+      }
+      this.load();
+    },
+
+    stop() {
+      if (this.channel) { Cloud.sb.removeChannel(this.channel); this.channel = null; }
+      this.rows = [];
+      if (this.list) { this.list.textContent = ''; this.sum.textContent = ''; }
+    },
+
+    async load() {
+      const res = await Cloud.call((sb) => sb.from(CONFIG.ordersTable).select('*').order('created_at', { ascending: false }).limit(50));
+      if (!Cloud.session) return;
+      if (!res.ok) { this.sum.textContent = res.msg.includes('table') ? 'Orders table not found. Run supabase/orders.sql.' : res.msg; return; }
+      this.rows = res.data;
+      this.render();
+    },
+
+    render() {
+      const pending = this.rows.filter((o) => o.status === 'pending').length;
+      this.sum.textContent = this.rows.length ? `${pending} pending of ${this.rows.length} recent orders` : 'No orders yet. New UPI orders appear here live.';
+      this.list.innerHTML = this.rows.map((o) => `
+        <li class="order">
+          <div class="order__top"><b>${U.esc(o.order_code)}</b><span class="order__badge is-${U.esc(o.status)}">${U.esc(o.status.toUpperCase())}</span></div>
+          <p class="order__amt">${money(o.exact_amount)}</p>
+          <p>${U.esc(o.customer_name)}, ${U.esc(o.customer_city)}${o.customer_ig ? ' (@' + U.esc(o.customer_ig) + ')' : ''}</p>
+          <p class="order__dim">${(o.items || []).map((p) => `${U.esc(p.title)} (${U.esc(p.size)})`).join('<br>')}</p>
+          <p class="order__dim">UTR ${U.esc(o.utr)} · ${new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          ${o.status === 'pending' ? `<div class="order__btns">
+            <button class="abtn abtn--solid" type="button" data-paid="${U.esc(o.id)}"><span class="abtn__label">MARK PAID &amp; LOCK ITEMS</span></button>
+            <button class="abtn abtn--danger${this.armed === o.id ? ' is-armed' : ''}" type="button" data-reject="${U.esc(o.id)}"><span class="abtn__label">${this.armed === o.id ? 'TAP AGAIN' : 'REJECT / CANCEL'}</span></button>
+          </div>` : ''}
+        </li>`).join('');
+    },
+
+    async onClick(e) {
+      const btn = e.target.closest('[data-paid],[data-reject]');
+      if (!btn || this.busy) return;
+      const { paid, reject } = btn.dataset;
+      if (reject && this.armed !== reject) {
+        this.armed = reject; this.render();
+        setTimeout(() => { if (this.armed === reject) { this.armed = null; this.render(); } }, 3000);
+        return;
+      }
+      this.busy = true; btn.disabled = true; this.armed = null;
+      const res = paid
+        ? await Cloud.call((sb) => sb.rpc('admin_mark_paid', { p_id: paid }))
+        : await Cloud.call((sb) => sb.from(CONFIG.ordersTable).update({ status: 'cancelled' }).eq('id', reject).eq('status', 'pending').select('id'));
+      this.busy = false;
+      const done = res.ok && (paid ? res.data === true : res.data.length > 0);
+      Toast.show(done ? (paid ? 'Marked paid. Items locked.' : 'Order cancelled')
+        : res.msg || (paid ? 'Not marked: an item is already sold or the order changed.' : 'Order was already updated.'), 4200);
+      await this.load();
+      if (done && paid) Shop.syncCloud({ silent: true });
+    },
+  };
+
   window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, Hero, DeepLink, QuickView, Bag, Admin };   // handy for the console / future milestones
 
   /* ==========================================================
@@ -1796,6 +2047,8 @@
     QuickView.init();
     Bag.init();
     Admin.init();
+    UpiPay.init();
+    Orders.init();
     Shop.syncCloud();                  // cloud mode: fetch the live catalogue while the intro plays (no-op in local mode)
 
     if (!window.gsap) { Intro.skip(); return; }
