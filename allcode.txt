@@ -6,7 +6,7 @@
   <!-- viewport-fit=cover lets the layout use the full notch-safe screen on phones -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070709">
-  <title>Thrift Uncle â€” Buy â€¢ Wear â€¢ Repeat</title>
+  <title>Thrift Uncle — Buy • Wear • Repeat</title>
   <meta name="description" content="Thrift Uncle: a 1 of 1 curated archive of rare vintage and heavy streetwear from India. No restocks. Direct WhatsApp checkout.">
   <meta name="application-name" content="Thrift Uncle">
 
@@ -14,17 +14,17 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
 
-  <!-- OpenGraph / Twitter preview (WhatsApp, Instagram DMs, iMessage, Xâ€¦)
+  <!-- OpenGraph / Twitter preview (WhatsApp, Instagram DMs, iMessage, X…)
        !! Social apps need ABSOLUTE links. After deploying, replace https://YOUR-DOMAIN.com with your real site address. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Thrift Uncle">
-  <meta property="og:title" content="Thrift Uncle â€” Buy â€¢ Wear â€¢ Repeat">
+  <meta property="og:title" content="Thrift Uncle — Buy • Wear • Repeat">
   <meta property="og:description" content="1 of 1 curated vintage &amp; heavy streetwear. Zero restocks. Order direct on WhatsApp.">
   <meta property="og:url" content="https://YOUR-DOMAIN.com/">
   <meta property="og:image" content="https://YOUR-DOMAIN.com/logo.png">
   <meta property="og:image:alt" content="Thrift Uncle gothic medallion logo">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Thrift Uncle â€” Buy â€¢ Wear â€¢ Repeat">
+  <meta name="twitter:title" content="Thrift Uncle — Buy • Wear • Repeat">
   <meta name="twitter:description" content="1 of 1 curated vintage &amp; heavy streetwear. Zero restocks. Order direct on WhatsApp.">
   <meta name="twitter:image" content="https://YOUR-DOMAIN.com/logo.png">
   <link rel="canonical" href="https://YOUR-DOMAIN.com/">
@@ -113,18 +113,18 @@
     <img class="hero__sigil" src="logo.png" alt="" aria-hidden="true" draggable="false">
 
     <div class="hero__inner">
-      <p class="badge" id="dropBadge" data-state="default" data-reveal><i class="star badge__mark" aria-hidden="true"></i><span id="dropBadgeText" aria-live="polite">1 OF 1 CURATED ARCHIVE â€¢ INDIA</span></p>
+      <p class="badge" id="dropBadge" data-state="default" data-reveal><i class="star badge__mark" aria-hidden="true"></i><span id="dropBadgeText" aria-live="polite">1 OF 1 CURATED ARCHIVE • INDIA</span></p>
 
       <h1 class="hero__title">
         <span class="line line--chrome" data-reveal><span class="w">RARE</span> <span class="w">STREETWEAR.</span></span>
         <span class="line line--outline" data-reveal><span class="w">ZERO</span> <span class="w">RESTOCKS.</span></span>
       </h1>
 
-      <p class="hero__sub" data-reveal>Handpicked vintage &amp; heavy streetwear pieces. Buy â€¢ Wear â€¢ Repeat.</p>
+      <p class="hero__sub" data-reveal>Handpicked vintage &amp; heavy streetwear pieces. Buy • Wear • Repeat.</p>
 
       <div class="hero__actions" data-reveal>
         <a class="btn" href="#archive"><span class="btn__label">EXPLORE THE DROP</span></a>
-        <a class="scroll-cue" href="#archive">SCROLL TO ARCHIVE <span aria-hidden="true">â†“</span></a>
+        <a class="scroll-cue" href="#archive">SCROLL TO ARCHIVE <span aria-hidden="true">↓</span></a>
       </div>
     </div>
 
@@ -195,7 +195,7 @@
           <p class="how__text">Prepaid UPI, then your tracking details on WhatsApp.</p>
         </li>
       </ol>
-      <p class="how__help">Questions? DM us on Instagram <a href="https://ig.me/m/thriftuncle" target="_blank" rel="noopener noreferrer">@thriftuncle â†—</a></p>
+      <p class="how__help">Questions? DM us on Instagram <a href="https://www.instagram.com/thriftuncle?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">@thriftuncle ↗</a></p>
     </div>
   </section>
 
@@ -203,7 +203,7 @@
        5. FOOTER  ("Crafted by ByteKid" doubles as the hidden Admin trigger)
        ===================================================== -->
   <footer class="foot">
-    <p class="foot__brand">THRIFT UNCLE Â© 2026 â€¢ BUY â€¢ WEAR â€¢ REPEAT</p>
+    <p class="foot__brand">THRIFT UNCLE © 2026 • BUY • WEAR • REPEAT</p>
     <button class="foot__credit" id="adminTrigger" type="button">Crafted by ByteKid</button>
   </footer>
 
@@ -248,7 +248,7 @@
             <p id="qvFit"></p>
           </div>
           <p class="qv__note">1 of 1. Once it's gone, it's gone. Checkout is direct on WhatsApp.</p>
-          <button class="abtn abtn--lg qv__share" id="qvShare" type="button"><span class="abtn__label">SHARE PIECE â†—</span></button>
+          <button class="abtn abtn--lg qv__share" id="qvShare" type="button"><span class="abtn__label">SHARE PIECE ↗</span></button>
         </div>
       </div>
 
@@ -304,11 +304,12 @@
       <footer class="bag__foot">
         <div class="bag__total">
           <span>SUBTOTAL</span>
-          <b id="bagTotal">â‚¹0</b>
+          <b id="bagTotal">₹0</b>
         </div>
         <p class="bag__err" id="bagErr" role="alert"></p>
-        <p class="bag__ship">Prepaid UPI â€¢ Pan-India Shipping confirmed on WhatsApp</p>
-        <button class="btn btn--block" id="bagOrder" type="button"><span class="btn__label">ORDER ON WHATSAPP â†—</span></button>
+        <p class="bag__ship">Prepaid UPI • Pan-India Shipping confirmed on WhatsApp</p>
+        <button class="btn btn--block" id="bagUpi" type="button"><span class="btn__label">PAY VIA UPI (INSTANT QR)</span></button>
+        <button class="abtn abtn--lg bag__wa" id="bagOrder" type="button"><span class="abtn__label">ORDER ON WHATSAPP ↗</span></button>
         <div class="bag__sec">
           <button class="abtn abtn--lg" id="bagCopy" type="button"><span class="abtn__label">COPY ORDER SUMMARY</span></button>
           <button class="linkbtn" id="bagClear" type="button">Clear bag</button>
@@ -355,6 +356,7 @@
         <div class="tabs" role="tablist" aria-label="Admin sections">
           <button class="tab is-active" type="button" role="tab" id="tabBtnAdd"   data-tab="add"   aria-selected="true"  aria-controls="tabAdd" data-autofocus>ADD ITEM</button>
           <button class="tab"           type="button" role="tab" id="tabBtnStock" data-tab="stock" aria-selected="false" aria-controls="tabStock">INVENTORY</button>
+          <button class="tab"           type="button" role="tab" id="tabBtnOrders" data-tab="orders" aria-selected="false" aria-controls="tabOrders">ORDERS</button>
           <button class="tab"           type="button" role="tab" id="tabBtnData"  data-tab="data"  aria-selected="false" aria-controls="tabData">DATA</button>
         </div>
 
@@ -377,7 +379,7 @@
                   </select>
                 </label>
                 <label class="field">
-                  <span class="field__label">PRICE (â‚¹)</span>
+                  <span class="field__label">PRICE (₹)</span>
                   <input class="input" id="afPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="2499" required>
                 </label>
               </div>
@@ -424,6 +426,12 @@
             <ul class="stock" id="stockList"></ul>
           </section>
 
+          <!-- TAB: UPI orders -->
+          <section id="tabOrders" role="tabpanel" aria-labelledby="tabBtnOrders" hidden>
+            <p class="stock__sum" id="ordersSum" role="status"></p>
+            <ul class="orders" id="ordersList"></ul>
+          </section>
+
           <!-- TAB: Cloud & store status (owner-friendly, no code) -->
           <section id="tabData" role="tabpanel" aria-labelledby="tabBtnData" hidden>
             <p class="cloudbadge" id="cloudBadge" role="status"></p>
@@ -442,6 +450,37 @@
     </aside>
   </div>
 
+  <!-- UPI payment sheet -->
+  <div class="layer layer--sheet layer--pay" id="pay" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <section class="panel panel--sheet pay" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+      <header class="panel__head">
+        <h2 class="panel__title" id="payTitle">PAY VIA UPI <small id="payCode"></small></h2>
+        <button class="x" type="button" data-close aria-label="Close payment">✕</button>
+      </header>
+      <div class="pay__body">
+        <p class="pay__amount chrome-text" id="payAmount"></p>
+        <div class="pay__step" id="payForm">
+          <p class="pay__note">Pay the exact amount including paise for instant auto-verification.</p>
+          <div class="pay__qr" id="payQr"></div>
+          <a class="btn btn--block" id="payApp" href="#"><span class="btn__label">OPEN UPI APP (GPAY / PHONEPE / PAYTM) ↗</span></a>
+          <button class="abtn abtn--lg" id="payCopy" type="button"><span class="abtn__label">COPY UPI ID</span></button>
+          <label class="field">
+            <span class="field__label">12-DIGIT UPI REF / UTR NUMBER</span>
+            <input class="input" id="payUtr" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Shown in your UPI app after paying">
+          </label>
+          <button class="btn btn--block" id="paySubmit" type="button"><span class="btn__label">SUBMIT &amp; VERIFY ORDER</span></button>
+        </div>
+        <div class="pay__step" id="payDone" hidden>
+          <p class="pay__status" id="payStatus" role="status"></p>
+          <p class="pay__note" id="payInfo"></p>
+        </div>
+        <p class="bag__err" id="payErr" role="alert"></p>
+        <a class="abtn abtn--lg pay__receipt" id="payReceipt" target="_blank" rel="noopener noreferrer" hidden><span class="abtn__label">SEND RECEIPT ON WHATSAPP ↗</span></a>
+      </div>
+    </section>
+  </div>
+
   <!-- Toast (polite live region) -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -449,17 +488,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <!-- Supabase JS v2 (cloud database + image storage). Only used when CONFIG.supabaseUrl / supabaseAnonKey are filled in -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- QR generator; script.js falls back to qrious if this one fails -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
 
-
-
 === style.css ===
 /* ==========================================================
-   THRIFT UNCLE â€” style.css  (Milestone 1 + 2 + 3)
-   Sections:  0 Tokens Â· 1 Base Â· 2 Preloader Â· 3 Navbar Â· 4 Hero Â· 5 Archive / filters / product grid (M2)
-              Â· 7 Layers (shared overlay system) Â· 8 Quick-view Â· 9 Bag drawer Â· 10 Admin Â· 11 Footer + toast (M3) Â· 6 Motion prefs
+   THRIFT UNCLE — style.css  (Milestone 1 + 2 + 3)
+   Sections:  0 Tokens · 1 Base · 2 Preloader · 3 Navbar · 4 Hero · 5 Archive / filters / product grid (M2)
+              · 7 Layers (shared overlay system) · 8 Quick-view · 9 Bag drawer · 10 Admin · 11 Footer + toast (M3) · 6 Motion prefs
    Performance rule: only transform + opacity are ever animated.
    Performance rule: only transform + opacity are ever animated.
    ========================================================== */
@@ -488,7 +527,7 @@
 /* ---------- 1. BASE ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* M3 FIX â€” NEVER a horizontal page scrollbar.
+/* M3 FIX — NEVER a horizontal page scrollbar.
    `clip` (unlike `hidden`) does not create a scroll container, so position: sticky on the nav + filter bar
    keeps working. Browsers without `clip` fall back to `hidden` on <html> only (propagates to the viewport). */
 html {
@@ -687,7 +726,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
   will-change: transform;
 }
 
-/* Replay button (corner) â€” sits above the loader so you can restart mid-intro */
+/* Replay button (corner) — sits above the loader so you can restart mid-intro */
 .replay {
   position: fixed; z-index: 9500;
   right: max(12px, env(safe-area-inset-right));
@@ -916,7 +955,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
 .ticker__group .star { width: 10px; height: 10px; background: var(--silver); }
 @keyframes ticker { to { transform: translate3d(-50%, 0, 0); } }
 
-/* ---------- 5. ARCHIVE Â· FILTERS Â· PRODUCT GRID  (Milestone 2) ---------- */
+/* ---------- 5. ARCHIVE · FILTERS · PRODUCT GRID  (Milestone 2) ---------- */
 .archive {
   position: relative; z-index: 2;
   min-height: 70vh;
@@ -1008,7 +1047,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
 .pill.is-active { color: var(--obsidian); border-color: transparent; font-weight: 600; }
 .pill.is-active::before { opacity: 1; }
 
-/* Grid: 2 cols on phones (Grailed / StockX feel), 3â€“4 on larger screens */
+/* Grid: 2 cols on phones (Grailed / StockX feel), 3–4 on larger screens */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1017,7 +1056,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
   align-items: start;
 }
 
-/* Card â€” starts hidden; IntersectionObserver adds .is-visible once */
+/* Card — starts hidden; IntersectionObserver adds .is-visible once */
 .card {
   display: flex; flex-direction: column;
   min-width: 0;
@@ -1163,7 +1202,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
 }
 
 /* ==========================================================
-   M3 Â· 7. LAYERS â€” one shared overlay system (quick-view, bag, admin)
+   M3 · 7. LAYERS — one shared overlay system (quick-view, bag, admin)
    Closed layers are visibility:hidden (out of tab order + no hit-testing);
    panels slide with transform, scrims fade with opacity. No blur anywhere.
    ========================================================== */
@@ -1208,7 +1247,7 @@ html.is-loading:not(.is-docked) .brand__logo { opacity: 0; }
 .panel--wide { width: min(100%, 540px); }
 .layer.is-open .panel--right { transform: none; }
 
-/* Bottom sheet on phones (becomes a centred modal â‰¥ 820px, see Quick-view) */
+/* Bottom sheet on phones (becomes a centred modal ≥ 820px, see Quick-view) */
 .panel--sheet {
   left: 0; right: 0; bottom: 0;
   max-height: 92vh; max-height: 92dvh;
@@ -1293,7 +1332,7 @@ select.input {
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 /* ==========================================================
-   M3 Â· 8. QUICK-VIEW  (photo gallery + details)
+   M3 · 8. QUICK-VIEW  (photo gallery + details)
    ========================================================== */
 .qv { overflow: hidden; }
 .qv .x {
@@ -1408,7 +1447,7 @@ select.input {
   text-align: center; font-family: var(--font-gothic); font-size: 1.4rem; color: var(--silver-dim); line-height: 1.35;
 }
 
-/* â‰¥ 820px: quick-view becomes a centred two-column modal */
+/* ≥ 820px: quick-view becomes a centred two-column modal */
 @media (min-width: 820px) {
   .layer--sheet { display: grid; place-items: center; }
   .panel--sheet {
@@ -1429,7 +1468,7 @@ select.input {
 }
 
 /* ==========================================================
-   M3 Â· 9. YOUR BAG DRAWER
+   M3 · 9. YOUR BAG DRAWER
    ========================================================== */
 .bag__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--pad) 20px; }
 .bag__empty { display: none; padding: 56px 0 20px; text-align: center; gap: 14px; justify-items: center; color: var(--silver-dim); }
@@ -1461,7 +1500,7 @@ select.input {
 .bag__sec .abtn { flex: 1; }
 
 /* ==========================================================
-   M3 Â· 10. ADMIN
+   M3 · 10. ADMIN
    ========================================================== */
 .gate { display: grid; gap: 14px; align-content: start; padding: 40px var(--pad); max-width: 420px; }
 .gate__title { font-family: var(--font-gothic); font-size: 2rem; line-height: 1.1; }
@@ -1526,7 +1565,7 @@ select.input {
 .data__btns { display: grid; gap: 10px; margin-bottom: 22px; }
 
 /* ==========================================================
-   M3 Â· 11. FOOTER + TOAST
+   M3 · 11. FOOTER + TOAST
    ========================================================== */
 .foot {
   position: relative; z-index: 2;
@@ -1565,14 +1604,14 @@ select.input {
 
 
 /* ==========================================================
-   MILESTONE 4 â€” cloud status, bag shipping note, busy states
+   MILESTONE 4 — cloud status, bag shipping note, busy states
    (opacity / transform only)
    ========================================================== */
 
-/* Reassurance line right above "ORDER ON WHATSAPP â†—" */
+/* Reassurance line right above "ORDER ON WHATSAPP ↗" */
 .bag__ship { margin: 0; text-align: center; font-size: 11px; letter-spacing: .08em; line-height: 1.4; color: var(--silver-dim); }
 
-/* Admin â†’ Data: live connection badge */
+/* Admin → Data: live connection badge */
 .cloudbadge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 2px; font-size: 10.5px; letter-spacing: .16em; line-height: 1.2; color: var(--silver); }
 .cloudbadge__dot { font-size: 12px; line-height: 1; }
 .cloudbadge.is-live .cloudbadge__dot { color: #7fd6a0; animation: cloudPulse 2.4s ease-in-out infinite; }
@@ -1594,7 +1633,7 @@ select.input {
 
 
 /* ==========================================================
-   MILESTONE 5 â€” HOW IT WORKS strip, share button
+   MILESTONE 5 — HOW IT WORKS strip, share button
    (static layout; no scroll listeners, no animation cost)
    ========================================================== */
 .how { position: relative; z-index: 2; padding: 56px var(--pad) 60px; border-top: 1px solid var(--line); }
@@ -1625,18 +1664,44 @@ select.input {
   .badge__mark { animation: none !important; }
 }
 
-
+/* ---------- 12. UPI CHECKOUT + ORDERS ---------- */
+.bag__wa { width: 100%; margin-top: 10px; }
+.layer--pay { z-index: 1200; }
+.panel--sheet.pay { display: flex; flex-direction: column; height: auto; max-height: 92vh; max-height: 92dvh; }
+@media (min-width: 820px) { .panel--sheet.pay { width: min(100%, 440px); } }
+.pay__body { overflow-y: auto; min-height: 0; padding: 18px var(--pad) calc(22px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; text-align: center; }
+.pay__step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.pay__amount { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 10vw, 2.8rem); }
+.pay__note { color: var(--silver-dim); font-size: .85rem; }
+.pay__qr { justify-self: center; display: grid; place-items: center; width: 244px; min-height: 244px; padding: 12px; background: #fff; color: #070709; border-radius: 12px; font-size: .8rem; }
+.pay__qr img, .pay__qr canvas { max-width: 100%; }
+.pay .field { text-align: left; }
+.pay a.btn, .pay__receipt { text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.pay__status { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; padding-top: 12px; }
+.pay__status.is-paid { color: #9fd8b4; }
+.tabs .tab { letter-spacing: .08em; }
+.orders { list-style: none; display: grid; gap: 12px; }
+.order { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--obsidian-2); font-size: .85rem; overflow-wrap: anywhere; }
+.order__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.order__badge { font-size: 10px; letter-spacing: .16em; padding: 3px 8px; border: 1px solid var(--line); border-radius: 99px; }
+.order__badge.is-pending { color: #d9c48f; }
+.order__badge.is-paid { color: #9fd8b4; }
+.order__badge.is-cancelled { color: #c7a4aa; }
+.order__amt { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+.order__dim { color: var(--silver-dim); }
+.order__btns { display: grid; gap: 8px; margin-top: 6px; }
+.order__btns .abtn { min-height: 46px; }
 
 === script.js ===
 /* ==========================================================
-   THRIFT UNCLE â€” script.js  (Milestone 1 + 2 + 3 + 4 + 5)
-   Modules:  CONFIG Â· DOM Â· Intro (preloader) Â· Util/Store/Toast/Layers (shared) Â· Cloud (Supabase) Â· Cart
-             Â· Shop (catalogue + grid) Â· QuickView (photo gallery) Â· Bag (drawer + WhatsApp checkout)
-             Â· Hero (live drop counter) Â· DeepLink (?piece=â€¦) Â· Photo (canvas compressor)
-             Â· Admin (Supabase owner login + inventory manager + cloud status) Â· Boot
-   Dual-mode engine:  Supabase keys filled in â†’ LIVE cloud catalogue + cloud photo storage
-                      keys left blank        â†’ LOCAL PREVIEW (localStorage + the seed catalogue below)
-   Everything animated is transform/opacity only â†’ GPU friendly.
+   THRIFT UNCLE — script.js  (Milestone 1 + 2 + 3 + 4 + 5)
+   Modules:  CONFIG · DOM · Intro (preloader) · Util/Store/Toast/Layers (shared) · Cloud (Supabase) · Cart
+             · Shop (catalogue + grid) · QuickView (photo gallery) · Bag (drawer + WhatsApp checkout)
+             · Hero (live drop counter) · DeepLink (?piece=…) · Photo (canvas compressor)
+             · Admin (Supabase owner login + inventory manager + cloud status) · Boot
+   Dual-mode engine:  Supabase keys filled in → LIVE cloud catalogue + cloud photo storage
+                      keys left blank        → LOCAL PREVIEW (localStorage + the seed catalogue below)
+   Everything animated is transform/opacity only → GPU friendly.
    ========================================================== */
 
 (() => {
@@ -1644,31 +1709,34 @@ select.input {
 
   /* ---------- CONFIG ---------- */
   const CONFIG = {
-    // â–¼â–¼â–¼ EDIT THESE â–¼â–¼â–¼ ------------------------------------------------------
+    // ▼▼▼ EDIT THESE ▼▼▼ ------------------------------------------------------
     whatsappNumber: '918979460628',   // country code + number, digits only (91 = India). Swap in your friend's number here.
+    upiId: '8171204902@axl',             // owner's UPI ID (UPI checkout stays disabled until you change this)
+    upiName: 'Thrift Uncle',           // payee display name
+    ordersTable: 'orders',
 
-    // â˜ SUPABASE CLOUD SYNC â€” paste both values from Supabase â†’ Project Settings â†’ API.
+    // ☁ SUPABASE CLOUD SYNC — paste both values from Supabase → Project Settings → API.
     //   Leave BOTH blank to run in Local Preview Mode (nothing breaks, edits stay on this device only).
     supabaseUrl: 'https://alltqhpxlishuuvoezdb.supabase.co',                  // Project URL, e.g. 'https://abcdxyz.supabase.co'
     supabaseAnonKey: 'sb_publishable_FWC0Jy-pqEZbGF_UM9lMkQ_9hcRa8AO',              // "anon public" key (safe to ship in the browser; never paste the service_role key!)
     storageBucket: 'product-images',  // Storage bucket for uploaded photos (must be PUBLIC, see README)
-    // â–²â–²â–² EDIT THESE â–²â–²â–² ------------------------------------------------------
+    // ▲▲▲ EDIT THESE ▲▲▲ ------------------------------------------------------
 
     supabaseTable: 'products',  // table name used by the cloud catalogue
     syncStaleMs: 60000,         // when a customer returns to the tab after this long, quietly re-check the cloud
-    dropNumber: 1,              // shown in the hero badge: "DROP #01 LIVE â€¢ 6/8 PIECES AVAILABLE" (bump it for your next drop)
+    dropNumber: 1,              // shown in the hero badge: "DROP #01 LIVE • 6/8 PIECES AVAILABLE" (bump it for your next drop)
 
-    loadDuration: 3.4,          // seconds for the 0 â†’ 100% counter
+    loadDuration: 3.4,          // seconds for the 0 → 100% counter
     reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 
     // Owner session is kept in localStorage under this key until the owner taps LOCK
     authStorageKey: 'thriftuncle.auth.v1',
 
-    // Admin photo uploads are shrunk on a <canvas> before they are stored (cloud) or saved (localStorage â‰ˆ5 MB)
+    // Admin photo uploads are shrunk on a <canvas> before they are stored (cloud) or saved (localStorage ≈5 MB)
     maxPhotos: 6,               // per item
     photoMaxSide: 900,          // px, longest edge
-    photoQuality: 0.7,          // JPEG quality 0â€“1 in Local Preview Mode (keeps localStorage small)
-    photoQualityCloud: 0.82,    // JPEG quality 0â€“1 when uploading to Supabase Storage
+    photoQuality: 0.7,          // JPEG quality 0–1 in Local Preview Mode (keeps localStorage small)
+    photoQualityCloud: 0.82,    // JPEG quality 0–1 when uploading to Supabase Storage
 
     // localStorage keys (bump the suffix if the product shape ever changes)
     keys: {
@@ -1739,7 +1807,7 @@ select.input {
       };
     },
 
-    /** Master timeline: flip-in â†’ count to 100 â†’ dock + curtain parts â†’ hero reveal. */
+    /** Master timeline: flip-in → count to 100 → dock + curtain parts → hero reveal. */
     play() {
       if (!window.gsap) return this.skip();
       this.reset();
@@ -1805,7 +1873,7 @@ select.input {
       DeepLink.introFinished();                    // shared ?piece= links open now
     },
 
-    /** Fallback: no GSAP (offline / CDN blocked) â†’ show the page immediately. */
+    /** Fallback: no GSAP (offline / CDN blocked) → show the page immediately. */
     skip() {
       root.classList.remove('is-loading');
       root.classList.add('is-docked');
@@ -1824,7 +1892,7 @@ select.input {
 
       const move = (e) => {
         if (el.loader.hidden) return;
-        const nx = (e.clientX / window.innerWidth) * 2 - 1;     // -1 â€¦ 1
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;     // -1 … 1
         const ny = (e.clientY / window.innerHeight) * 2 - 1;
         this.tiltY(nx * 24);
         this.tiltX(-ny * 24);
@@ -1841,10 +1909,10 @@ select.input {
 
 
   /* ==========================================================
-     SHARED HELPERS  (Util Â· Store Â· Toast Â· Layers)
+     SHARED HELPERS  (Util · Store · Toast · Layers)
      ========================================================== */
   const U = {
-    price: (n) => 'â‚¹' + Number(n).toLocaleString('en-IN'),
+    price: (n) => '₹' + Number(n).toLocaleString('en-IN'),
     pad2: (n) => String(n).padStart(2, '0'),
     esc: (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])),
     isVisible: (n) => n.getClientRects().length > 0,
@@ -1991,11 +2059,11 @@ select.input {
 
   /* ==========================================================
      CLOUD  (Supabase: products table + public image bucket)
-     - Cloud.enabled  â†’ both keys are filled in CONFIG.
-     - Cloud.status   â†’ 'local' (no keys) Â· 'live' (last request worked) Â· 'offline' (keys set, but unreachable).
+     - Cloud.enabled  → both keys are filled in CONFIG.
+     - Cloud.status   → 'local' (no keys) · 'live' (last request worked) · 'offline' (keys set, but unreachable).
      - Every call returns { ok, data } or { ok:false, msg } with a human-readable message, so the UI never has to
        deal with raw errors. Nothing here ever throws.
-     - Table columns:  id Â· title Â· category Â· price Â· size Â· condition Â· fit Â· images (jsonb) Â· is_sold_out Â· created_at
+     - Table columns:  id · title · category · price · size · condition · fit · images (jsonb) · is_sold_out · created_at
      ========================================================== */
   const Cloud = {
     enabled: false,
@@ -2010,7 +2078,7 @@ select.input {
       const url = String(CONFIG.supabaseUrl || '').trim().replace(/\/+$/, '');
       const key = String(CONFIG.supabaseAnonKey || '').trim();
       this.enabled = /^https?:\/\//i.test(url) && key.length > 0;
-      if (!this.enabled) return;                                   // blank keys â†’ Local Preview Mode
+      if (!this.enabled) return;                                   // blank keys → Local Preview Mode
       this.status = 'offline';                                     // until the first request succeeds
       try {
         this.sb = window.supabase.createClient(url, key, {
@@ -2059,7 +2127,7 @@ select.input {
     explainAuth(err) {
       const m = String((err && err.message) || err || '');
       if (/invalid login credentials|invalid email or password/i.test(m)) return 'Wrong email or password.';
-      if (/email not confirmed/i.test(m)) return 'This email is not confirmed yet. In Supabase open Authentication â†’ Users and confirm it.';
+      if (/email not confirmed/i.test(m)) return 'This email is not confirmed yet. In Supabase open Authentication → Users and confirm it.';
       if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
       if (/failed to fetch|networkerror|load failed|timed out/i.test(m)) return 'Could not reach the cloud. Check your internet and try again.';
       return 'Could not sign in: ' + (m || 'unknown error');
@@ -2103,7 +2171,7 @@ select.input {
       return 'Cloud error: ' + (m || 'unknown');
     },
 
-    /* ----- row mapping (JS camelCase â†” SQL snake_case) ----- */
+    /* ----- row mapping (JS camelCase ↔ SQL snake_case) ----- */
     toRow(p) {
       return { id: p.id, title: p.title, category: p.category, price: p.price, size: p.size, condition: p.condition, fit: p.fit, images: p.images, is_sold_out: !!p.isSoldOut };
     },
@@ -2154,7 +2222,7 @@ select.input {
       if (!paths.length) return Promise.resolve();
       return this.call((sb) => sb.storage.from(CONFIG.storageBucket).remove(paths)).then(() => {});
     },
-    /** Upload one compressed JPEG blob â†’ { ok, url } (permanent public URL). */
+    /** Upload one compressed JPEG blob → { ok, url } (permanent public URL). */
     async uploadPhoto(productId, blob, n) {
       const g = this.requireOwner(); if (g) return g;
       const path = `${productId}/${Date.now().toString(36)}-${n + 1}.jpg`;
@@ -2179,7 +2247,7 @@ select.input {
   /* ==========================================================
      CART  (state + events + WhatsApp message builder)
      - Items are 1-of-1, so each product can only be in the bag once.
-     - Every change fires  document â†’ "cart:change" { detail: { items } }
+     - Every change fires  document → "cart:change" { detail: { items } }
        so the grid buttons, quick-view and bag drawer all stay in sync without coupling.
      - Item ids are remembered in localStorage so a refresh doesn't empty the bag.
      ========================================================== */
@@ -2241,8 +2309,8 @@ select.input {
 
     /** Clean, itemised receipt (WhatsApp renders *bold*). `c` = { name, city, ig } */
     message(c) {
-      const line = 'â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€';
-      const out = ['*THRIFT UNCLE â€” NEW ORDER*', line];
+      const line = '────────────────';
+      const out = ['*THRIFT UNCLE — NEW ORDER*', line];
       this.items.forEach((p, i) => {
         out.push(`${i + 1}. *${p.title}*`);
         out.push(`    Size ${p.size} | Cond ${p.condition} | ${U.price(p.price)}`);
@@ -2276,9 +2344,9 @@ select.input {
   const Shop = {
     /* ---- Product data ----------------------------------------------------------------------
        category: jackets | tees | hoodies | bottoms        price: plain number (INR)
-       images:   2â€“3 photos per piece (front, back, detail). First = cover. Paths ("images/x.jpg") or URLs.
+       images:   2–3 photos per piece (front, back, detail). First = cover. Paths ("images/x.jpg") or URLs.
        fit:      optional fit / measurement note shown in Quick-View
-       The photos below are Unsplash PLACEHOLDERS â€” swap for your own anytime.                    */
+       The photos below are Unsplash PLACEHOLDERS — swap for your own anytime.                    */
     products: [
       { id: 'tu-001', title: 'Vintage Carhartt Work Jacket', category: 'jackets', price: 4299, size: 'L', condition: '9/10', isSoldOut: false,
         fit: 'Boxy workwear cut with a roomy chest. Runs about one size up. Exact measurements on request via WhatsApp.',
@@ -2383,20 +2451,20 @@ select.input {
         title: String(raw.title || 'Untitled piece'),
         category: this.CATEGORIES.includes(raw.category) ? raw.category : 'tees',
         price: Math.max(0, Math.round(Number(raw.price) || 0)),
-        size: String(raw.size || 'â€”'),
-        condition: String(raw.condition || 'â€”'),
+        size: String(raw.size || '—'),
+        condition: String(raw.condition || '—'),
         fit: String(raw.fit || ''),
         isSoldOut: !!raw.isSoldOut,
         images,
       };
     },
 
-    /** Cloud mode â†’ last cached cloud copy (or nothing yet). Local mode â†’ saved Admin catalogue wins over the seed; an empty saved list is respected. */
+    /** Cloud mode → last cached cloud copy (or nothing yet). Local mode → saved Admin catalogue wins over the seed; an empty saved list is respected. */
     load() {
       if (Cloud.enabled) {
         const cached = Store.read(CONFIG.keys.cloudCache, null);
         this.products = Array.isArray(cached) ? cached.map((p) => this.normalize(p)) : [];
-        this.loading = !Array.isArray(cached);                   // no cache yet â†’ show "Loading the dropâ€¦" until the cloud answers
+        this.loading = !Array.isArray(cached);                   // no cache yet → show "Loading the drop…" until the cloud answers
         return;
       }
       const saved = Store.read(CONFIG.keys.products, null);
@@ -2428,7 +2496,7 @@ select.input {
         if (!res.ok) {
           Cloud.status = 'offline';
           this.failed = !this.products.length;
-          if (wasLoading) this.applyFilter(this.active);           // swap "Loadingâ€¦" for the right message
+          if (wasLoading) this.applyFilter(this.active);           // swap "Loading…" for the right message
           Admin.onCatalogChange();
           if (!silent) Toast.show(res.msg, 3600);
           this.synced = true;
@@ -2446,7 +2514,7 @@ select.input {
         if (changed || wasLoading) this.refresh(); else Admin.onCatalogChange();
         this.synced = true;
         DeepLink.tryOpen();                                        // a shared ?piece= link may have been waiting for this
-        Cloud.subscribe(() => {                                    // owner changed something â†’ re-sync (debounced)
+        Cloud.subscribe(() => {                                    // owner changed something → re-sync (debounced)
           clearTimeout(this.rtTimer);
           this.rtTimer = setTimeout(() => this.syncCloud({ silent: true }), 500);
         });
@@ -2579,7 +2647,7 @@ select.input {
       this.countEl.textContent = U.pad2(shown);
       if (this.emptyEl) {
         this.emptyEl.hidden = shown > 0;
-        this.emptyEl.innerHTML = this.loading ? 'Loading the dropâ€¦'
+        this.emptyEl.innerHTML = this.loading ? 'Loading the drop…'
           : this.failed ? 'Couldn\u2019t load the drop.<br>Check your connection and refresh.'
           : this.EMPTY_MSG;
       }
@@ -2604,7 +2672,7 @@ select.input {
         btn.classList.toggle('is-added', inBag);
         btn.setAttribute('aria-pressed', inBag);
         btn.title = inBag ? 'Tap to remove from bag' : '';
-        btn.querySelector('.abtn__label').textContent = inBag ? 'IN BAG âœ“' : 'ADD TO BAG +';
+        btn.querySelector('.abtn__label').textContent = inBag ? 'IN BAG ✓' : 'ADD TO BAG +';
       });
     },
 
@@ -2615,7 +2683,7 @@ select.input {
       });
 
       this.grid.addEventListener('click', (e) => {
-        // Tap the photo or the title â†’ Quick-View
+        // Tap the photo or the title → Quick-View
         const opener = e.target.closest('[data-open]');
         if (opener) { QuickView.open(opener.dataset.open, opener); return; }
 
@@ -2635,12 +2703,12 @@ select.input {
 
   /* ==========================================================
      HERO  (live drop counter in the hero badge)
-     "â— DROP #01 LIVE â€¢ 6/8 PIECES AVAILABLE" â€” recomputed from Shop.products on every catalogue change,
+     "● DROP #01 LIVE • 6/8 PIECES AVAILABLE" — recomputed from Shop.products on every catalogue change,
      so marking SOLD OUT / adding a piece (here or from another device via realtime) updates it automatically.
-     States â†’ CSS:  live (pulsing dot) Â· low (â‰¤ 2 left, faster pulse) Â· out (dim dot) Â· default (no catalogue yet).
+     States → CSS:  live (pulsing dot) · low (≤ 2 left, faster pulse) · out (dim dot) · default (no catalogue yet).
      ========================================================== */
   const Hero = {
-    DEFAULT_TEXT: '1 OF 1 CURATED ARCHIVE â€¢ INDIA',
+    DEFAULT_TEXT: '1 OF 1 CURATED ARCHIVE • INDIA',
     last: '',
 
     update() {
@@ -2654,7 +2722,7 @@ select.input {
       let state = 'default', text = this.DEFAULT_TEXT;
       if (total) {
         state = avail === 0 ? 'out' : avail <= 2 ? 'low' : 'live';
-        text = avail === 0 ? `DROP #${n} SOLD OUT â€¢ 0/${total} PIECES AVAILABLE` : `DROP #${n} LIVE â€¢ ${avail}/${total} PIECES AVAILABLE`;
+        text = avail === 0 ? `DROP #${n} SOLD OUT • 0/${total} PIECES AVAILABLE` : `DROP #${n} LIVE • ${avail}/${total} PIECES AVAILABLE`;
       }
 
       this.badge.dataset.state = state;
@@ -2672,7 +2740,7 @@ select.input {
   };
 
   /* ==========================================================
-     DEEP LINK  (?piece=tu-001 â†’ opens that piece's Quick-View right after the intro)
+     DEEP LINK  (?piece=tu-001 → opens that piece's Quick-View right after the intro)
      - Waits for BOTH the intro to finish and the catalogue to be known. In cloud mode a brand-new piece may not be
        in a visitor's cached copy yet, so a miss waits for the first live answer before giving up.
      - Only ids made of letters / digits / - / _ are accepted (anything else is ignored).
@@ -2704,7 +2772,7 @@ select.input {
 
   /* ==========================================================
      QUICK-VIEW  (multi-photo gallery + details + add to bag)
-     Gallery = native scroll-snap (swipe) â†’ one IntersectionObserver reports which slide is showing.
+     Gallery = native scroll-snap (swipe) → one IntersectionObserver reports which slide is showing.
      No touchmove / scroll listeners, nothing runs while the sheet is closed.
      ========================================================== */
   const QuickView = {
@@ -2745,9 +2813,9 @@ select.input {
       this.product = p;
       this.index = 0;
 
-      const imgs = p.images.length ? p.images : [''];            // no photos â†’ branded placeholder slide
+      const imgs = p.images.length ? p.images : [''];            // no photos → branded placeholder slide
       const n = imgs.length;
-      this.eyebrow.textContent = `${p.category.toUpperCase()} â€¢ ARCHIVE PIECE`;
+      this.eyebrow.textContent = `${p.category.toUpperCase()} • ARCHIVE PIECE`;
       this.title.textContent = p.title;
       this.size.textContent = p.size;
       this.cond.textContent = p.condition;
@@ -2757,7 +2825,7 @@ select.input {
       this.track.innerHTML = imgs.map((src, i) => `
         <div class="gallery__slide" data-i="${i}">
           <span class="card__ph" aria-hidden="true"><img src="logo.png" alt="" draggable="false"><span>${p.category.toUpperCase()}</span></span>
-          ${src ? `<img class="gallery__img" src="${U.esc(src)}" alt="${U.esc(p.title)} â€” photo ${i + 1} of ${n}" decoding="async" referrerpolicy="no-referrer" draggable="false"${i ? ' loading="lazy"' : ''}>` : ''}
+          ${src ? `<img class="gallery__img" src="${U.esc(src)}" alt="${U.esc(p.title)} — photo ${i + 1} of ${n}" decoding="async" referrerpolicy="no-referrer" draggable="false"${i ? ' loading="lazy"' : ''}>` : ''}
         </div>`).join('');
       this.thumbs.innerHTML = imgs.map((src, i) => `
         <button class="thumb" type="button" data-i="${i}" aria-label="Show photo ${i + 1}">${src ? `<img src="${U.esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</button>`).join('');
@@ -2803,17 +2871,17 @@ select.input {
       this.track.scrollTo({ left: i * this.track.clientWidth, behavior: U.smooth() });
     },
 
-    /** SHARE PIECE â†— â€” native share sheet on phones, otherwise copy the direct link. */
+    /** SHARE PIECE ↗ — native share sheet on phones, otherwise copy the direct link. */
     async share() {
       const p = this.product;
       if (!p) return;
       U.tap(this.shareBtn);
       const url = DeepLink.url(p.id);
-      const data = { title: `${p.title} â€” Thrift Uncle`, text: `${p.title} â€¢ ${U.price(p.price)} â€¢ Size ${p.size}. 1 of 1 at Thrift Uncle.`, url };
+      const data = { title: `${p.title} — Thrift Uncle`, text: `${p.title} • ${U.price(p.price)} • Size ${p.size}. 1 of 1 at Thrift Uncle.`, url };
       const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
       if (navigator.share && touch) {
         try { await navigator.share(data); return; }
-        catch (err) { if (err && err.name === 'AbortError') return; /* cancelled on purpose â†’ stay quiet; other errors fall back to copy */ }
+        catch (err) { if (err && err.name === 'AbortError') return; /* cancelled on purpose → stay quiet; other errors fall back to copy */ }
       }
       const ok = await U.copy(url);
       Toast.show(ok ? 'Piece link copied' : `Could not copy. Link: ${url}`, ok ? 2400 : 6000);
@@ -2838,7 +2906,7 @@ select.input {
       this.price.classList.toggle('is-sold', sold);
       this.addBtn.disabled = sold;
       this.addBtn.classList.toggle('is-added', inBag);
-      this.addBtn.querySelector('.abtn__label').textContent = sold ? 'CLAIMED' : inBag ? 'IN BAG âœ“' : 'ADD TO BAG +';
+      this.addBtn.querySelector('.abtn__label').textContent = sold ? 'CLAIMED' : inBag ? 'IN BAG ✓' : 'ADD TO BAG +';
       this.bagBtn.hidden = !inBag;
     },
 
@@ -2878,13 +2946,14 @@ select.input {
         const btn = e.target.closest('[data-remove]');
         if (!btn) return;
         const idx = Cart.items.findIndex((p) => p.id === btn.dataset.remove);
-        Cart.remove(btn.dataset.remove);                        // fires cart:change â†’ re-render
+        Cart.remove(btn.dataset.remove);                        // fires cart:change → re-render
         const left = this.list.querySelectorAll('[data-remove]');
         const next = left[idx] || left[idx - 1] || rootEl.querySelector('.x');
         if (next) next.focus({ preventScroll: true });
       });
 
       $('#bagOrder').addEventListener('click', () => this.checkout('whatsapp'));
+      $('#bagUpi').addEventListener('click', () => this.checkout('upi'));
       $('#bagCopy').addEventListener('click', () => this.checkout('copy'));
       $('#bagClear').addEventListener('click', () => { Cart.clear(); Toast.show('Bag cleared'); });
       $('#bagForm').addEventListener('submit', (e) => { e.preventDefault(); this.checkout('whatsapp'); });
@@ -2915,7 +2984,7 @@ select.input {
           <div class="bagitem__thumb">${p.images[0] ? `<img src="${U.esc(p.images[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</div>
           <div>
             <p class="bagitem__title">${U.esc(p.title)}</p>
-            <p class="bagitem__meta">SIZE ${U.esc(p.size)} â€¢ 1 OF 1</p>
+            <p class="bagitem__meta">SIZE ${U.esc(p.size)} • 1 OF 1</p>
             <p class="bagitem__price">${U.price(p.price)}</p>
           </div>
           <button class="bagitem__remove" type="button" data-remove="${U.esc(p.id)}" aria-label="Remove ${U.esc(p.title)} from bag">Remove</button>
@@ -2952,6 +3021,7 @@ select.input {
         Toast.show(ok ? 'Order summary copied. Paste it in WhatsApp.' : 'Could not copy. Use the WhatsApp button instead.', 3200);
         return;
       }
+      if (mode === 'upi') { UpiPay.start(c, $('#bagUpi')); return; }
       const number = String(CONFIG.whatsappNumber || '').replace(/\D/g, '');
       if (!/^[1-9]\d{7,14}$/.test(number)) {
         this.errEl.textContent = 'WhatsApp checkout is not configured. Please contact the store.';
@@ -2969,19 +3039,19 @@ select.input {
 
   /* ==========================================================
      PHOTO  (client-side compression for Admin uploads)
-     Phone photos are 3â€“10 MB. Each upload is decoded, scaled so the longest edge is CONFIG.photoMaxSide, and
-     re-encoded as a JPEG Blob (~60â€“200 KB) on a throw-away <canvas>.
-       Â· Cloud mode  â†’ the Blob is uploaded straight to Supabase Storage.
-       Â· Local mode  â†’ the Blob is turned into a data URL so it fits in localStorage.
+     Phone photos are 3–10 MB. Each upload is decoded, scaled so the longest edge is CONFIG.photoMaxSide, and
+     re-encoded as a JPEG Blob (~60–200 KB) on a throw-away <canvas>.
+       · Cloud mode  → the Blob is uploaded straight to Supabase Storage.
+       · Local mode  → the Blob is turned into a data URL so it fits in localStorage.
      ========================================================== */
   const Photo = {
-    /** File â†’ drawable { source, w, h, done() }. Honours EXIF rotation so phone photos aren't sideways. */
+    /** File → drawable { source, w, h, done() }. Honours EXIF rotation so phone photos aren't sideways. */
     async decode(file) {
       if (window.createImageBitmap) {
         try {
           const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
           return { source: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close && bmp.close() };
-        } catch (_) { /* older Safari rejects the options bag â†’ use <img> */ }
+        } catch (_) { /* older Safari rejects the options bag → use <img> */ }
       }
       const url = URL.createObjectURL(file);
       try {
@@ -2993,7 +3063,7 @@ select.input {
       } catch (err) { URL.revokeObjectURL(url); throw err; }
     },
 
-    /** File â†’ compressed JPEG Blob (max CONFIG.photoMaxSide px). */
+    /** File → compressed JPEG Blob (max CONFIG.photoMaxSide px). */
     async compress(file) {
       const d = await this.decode(file);
       try {
@@ -3003,7 +3073,7 @@ select.input {
         canvas.width = Math.round(d.w * scale);
         canvas.height = Math.round(d.h * scale);
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff';                                  // PNG transparency â†’ white instead of black JPEG
+        ctx.fillStyle = '#fff';                                  // PNG transparency → white instead of black JPEG
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(d.source, 0, 0, canvas.width, canvas.height);
         const quality = Cloud.enabled ? CONFIG.photoQualityCloud : CONFIG.photoQuality;
@@ -3013,7 +3083,7 @@ select.input {
       } finally { d.done(); }
     },
 
-    /** Blob â†’ data URL (Local Preview Mode storage). */
+    /** Blob → data URL (Local Preview Mode storage). */
     toDataURL(blob) {
       return new Promise((res, rej) => {
         const fr = new FileReader();
@@ -3026,7 +3096,7 @@ select.input {
 
   /* ==========================================================
      ADMIN  (owner-login-gated no-code inventory manager)
-     Add items (with photo uploads) Â· mark AVAILABLE / SOLD OUT Â· delete Â· cloud status Â· backup.
+     Add items (with photo uploads) · mark AVAILABLE / SOLD OUT · delete · cloud status · backup.
      Cloud mode: every action writes to Supabase first, so changes go live on every customer's phone.
      SECURITY: there is no PIN or secret in this file. The owner signs in with Supabase Auth (email + password); the database
      and photo bucket only accept writes from that signed-in owner (Row Level Security, see README). The login screen is a
@@ -3052,7 +3122,7 @@ select.input {
       Object.assign(this, {
         gate: q('#adminGate'), email: q('#adminEmail'), pass: q('#adminPass'), gateBtn: q('#gateSubmit'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
         tabs: [...rootEl.querySelectorAll('.tab')],
-        panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData') },
+        panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData'), orders: q('#tabOrders') },
         form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'),
         stockList: q('#stockList'), stockSum: q('#stockSum'),
         badge: q('#cloudBadge'), stats: q('#dataStats'), note: q('#dataNote'),
@@ -3096,7 +3166,7 @@ select.input {
     /* ---------- open / sign in / lock ---------- */
     toggle(trigger) { if (this.layer.isOpen) this.layer.close(); else this.layer.open(trigger); },
 
-    /** Cloud mode â†’ only a signed-in owner. Local Preview Mode â†’ open (nothing here can affect other people). */
+    /** Cloud mode → only a signed-in owner. Local Preview Mode → open (nothing here can affect other people). */
     isOwner() { return !Cloud.enabled || !!Cloud.session; },
 
     sync() {
@@ -3114,6 +3184,7 @@ select.input {
       if (!this.layer) return;
       const ok = this.isOwner();
       if (ok === this.unlocked) return;
+      if (!ok) Orders.stop();
       if (this.layer.isOpen) {
         this.sync();
         if (!ok) this.email.focus({ preventScroll: true });
@@ -3131,7 +3202,7 @@ select.input {
       this.signing = true;
       this.gateBtn.disabled = true;
       const label = this.gateBtn.querySelector('.btn__label');
-      label.textContent = 'SIGNING INâ€¦';
+      label.textContent = 'SIGNING IN…';
       this.gateErr.textContent = '';
       const res = await Cloud.signIn(email, password);
       this.signing = false;
@@ -3158,6 +3229,7 @@ select.input {
     /** LOCK = real Supabase sign-out (the saved session is removed from this device). */
     lock() {
       Cloud.signOut();                                   // clears Cloud.session immediately, finishes the request in the background
+      Orders.stop();
       this.sync();
       this.email.focus({ preventScroll: true });
     },
@@ -3173,6 +3245,7 @@ select.input {
       Object.entries(this.panes).forEach(([k, pane]) => { pane.hidden = k !== name; });
       if (name === 'stock') this.renderStock();
       if (name === 'data') this.renderData();
+      if (name === 'orders') Orders.open();
       const body = this.rootEl.querySelector('.console__body');
       if (body) body.scrollTop = 0;
     },
@@ -3194,7 +3267,7 @@ select.input {
       const batch = incoming.slice(0, room);
       let failed = 0;
 
-      this.busy.textContent = `Compressing ${batch.length} photo${batch.length === 1 ? '' : 's'}â€¦`;
+      this.busy.textContent = `Compressing ${batch.length} photo${batch.length === 1 ? '' : 's'}…`;
       for (const file of batch) {                                // one at a time = low memory on phones
         try {
           const blob = await Photo.compress(file);
@@ -3214,7 +3287,7 @@ select.input {
         <li class="pphoto">
           <img src="${ph.url}" alt="Upload ${i + 1}">
           ${i === 0 ? '<span class="pphoto__cover">COVER</span>' : `<button class="pphoto__mk" type="button" data-first="${i}">SET COVER</button>`}
-          <button class="pphoto__rm" type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">Ã—</button>
+          <button class="pphoto__rm" type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button>
         </li>`).join('');
     },
 
@@ -3227,7 +3300,7 @@ select.input {
 
     say(text, ok = false) { this.msg.textContent = text; this.msg.classList.toggle('is-ok', ok); },
 
-    /** Pasted URLs / paths â†’ clean list. Only http(s) and relative image paths are accepted (data: URLs only in Local Preview Mode). */
+    /** Pasted URLs / paths → clean list. Only http(s) and relative image paths are accepted (data: URLs only in Local Preview Mode). */
     parseUrls(raw) {
       return raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
         .filter((s) => /^(https?:\/\/\S+|data:image\/\S+|(?!\w+:)[\w\-./%()@+ ]+\.(jpe?g|png|webp|avif|gif)(\?\S*)?)$/i.test(s))
@@ -3238,7 +3311,7 @@ select.input {
     setSaving(on, text) {
       this.saving = on;
       this.submitBtn.disabled = on;
-      this.submitBtn.querySelector('.btn__label').textContent = on ? (text || 'SAVINGâ€¦') : 'ADD TO THE DROP +';
+      this.submitBtn.querySelector('.btn__label').textContent = on ? (text || 'SAVING…') : 'ADD TO THE DROP +';
     },
 
     async submitItem() {
@@ -3252,19 +3325,19 @@ select.input {
       const urls = this.parseUrls(f.urls.value).slice(0, CONFIG.maxPhotos - photos.length);
 
       if (title.length < 3) return this.say('Add a title.'), f.title.focus();
-      if (!(price > 0)) return this.say('Add a price in â‚¹.'), f.price.focus();
+      if (!(price > 0)) return this.say('Add a price in ₹.'), f.price.focus();
       if (!size) return this.say('Add a size.'), f.size.focus();
       if (!condition) return this.say('Add a condition, e.g. 9/10.'), f.cond.focus();
       if (!photos.length && !urls.length) return this.say('Add at least one photo (upload or paste a URL / path).');
 
       this.say('');
-      this.setSaving(true, photos.length ? 'UPLOADINGâ€¦' : 'SAVINGâ€¦');
+      this.setSaving(true, photos.length ? 'UPLOADING…' : 'SAVING…');
       const id = Shop.nextId();
       const hosted = [];                                          // photo links that belong to this new item
       try {
         for (let i = 0; i < photos.length; i++) {                // one by one: gentle on phone memory + mobile data
           if (Cloud.enabled) {
-            this.busy.textContent = `Uploading photo ${i + 1} of ${photos.length}â€¦`;
+            this.busy.textContent = `Uploading photo ${i + 1} of ${photos.length}…`;
             const up = await Cloud.uploadPhoto(id, photos[i].blob, i);
             if (!up.ok) throw new Error(up.msg);
             hosted.push(up.url);
@@ -3280,7 +3353,7 @@ select.input {
 
         this.form.reset();
         this.clearPhotos();
-        this.say(Cloud.enabled ? `Added â€œ${product.title}â€. It's live for every customer now.` : `Added â€œ${product.title}â€ to the drop. It's live on this device.`, true);
+        this.say(Cloud.enabled ? `Added “${product.title}”. It's live for every customer now.` : `Added “${product.title}” to the drop. It's live on this device.`, true);
         Toast.show('New piece added to the drop');
       } catch (err) {
         if (Cloud.enabled && hosted.length) Cloud.removeFiles(hosted);   // don't leave orphan photos behind
@@ -3295,14 +3368,14 @@ select.input {
     renderStock() {
       const list = Shop.products;
       const live = list.filter((p) => !p.isSoldOut).length;
-      this.stockSum.textContent = list.length ? `${list.length} PIECES â€¢ ${live} AVAILABLE â€¢ ${list.length - live} SOLD OUT` : '';
+      this.stockSum.textContent = list.length ? `${list.length} PIECES • ${live} AVAILABLE • ${list.length - live} SOLD OUT` : '';
       if (!list.length) { this.stockList.innerHTML = '<li class="stock__empty">No items yet. Add your first piece.</li>'; return; }
       this.stockList.innerHTML = list.map((p) => `
         <li class="stock__item" data-id="${U.esc(p.id)}">
           <div class="stock__thumb">${p.images[0] ? `<img src="${U.esc(p.images[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</div>
           <div>
             <p class="stock__title">${U.esc(p.title)}</p>
-            <p class="stock__meta">${U.price(p.price)} â€¢ SIZE ${U.esc(p.size)} â€¢ ${p.category.toUpperCase()} â€¢ ${p.images.length} PHOTO${p.images.length === 1 ? '' : 'S'}</p>
+            <p class="stock__meta">${U.price(p.price)} • SIZE ${U.esc(p.size)} • ${p.category.toUpperCase()} • ${p.images.length} PHOTO${p.images.length === 1 ? '' : 'S'}</p>
           </div>
           <div class="stock__acts">
             <div class="seg" role="group" aria-label="Status for ${U.esc(p.title)}">
@@ -3330,13 +3403,13 @@ select.input {
       }
       if (e.target.closest('[data-del]')) {
         clearTimeout(this.armTimer);
-        if (this.armedId === id) {                                // second tap â†’ really delete
+        if (this.armedId === id) {                                // second tap → really delete
           this.armedId = null;
           const res = await this.guard(() => Shop.remove(id));
           if (!res.ok) { this.renderStock(); Toast.show(res.msg, 4200); } else Toast.show('Item deleted');
           return;
         }
-        this.armedId = id;                                        // first tap â†’ arm for 3 s
+        this.armedId = id;                                        // first tap → arm for 3 s
         this.renderStock();
         this.armTimer = setTimeout(() => { this.armedId = null; this.renderStock(); }, 3000);
       }
@@ -3359,18 +3432,18 @@ select.input {
       const st = Cloud.status;
       const badge = {
         live: ['is-live', 'CLOUD SYNC LIVE (SUPABASE)'],
-        offline: ['is-offline', 'CLOUD OFFLINE â€” SHOWING SAVED COPY'],
+        offline: ['is-offline', 'CLOUD OFFLINE — SHOWING SAVED COPY'],
         local: ['is-local', 'LOCAL PREVIEW MODE'],
       }[st];
       this.badge.className = 'cloudbadge ' + badge[0];
-      this.badge.innerHTML = `<span class="cloudbadge__dot" aria-hidden="true">â—</span><span>${badge[1]}</span>`;
+      this.badge.innerHTML = `<span class="cloudbadge__dot" aria-hidden="true">●</span><span>${badge[1]}</span>`;
 
       const empty = Cloud.enabled && st === 'live' && !list.length;
       const when = Cloud.lastSync ? Cloud.lastSync.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
       this.note.textContent =
-        empty ? 'The cloud catalogue is empty. Tap â€œSeed starter itemsâ€ to add the starter pieces, or use Add Item.'
-        : st === 'live' ? `Signed in as ${Cloud.session && Cloud.session.user ? Cloud.session.user.email : 'owner'}. Every change you make goes live on customersâ€™ phones instantly. Last synced ${when}.`
-        : st === 'offline' ? 'Canâ€™t reach the cloud right now. Customers on this device see the last saved copy. Tap Refresh to try again.'
+        empty ? 'The cloud catalogue is empty. Tap “Seed starter items” to add the starter pieces, or use Add Item.'
+        : st === 'live' ? `Signed in as ${Cloud.session && Cloud.session.user ? Cloud.session.user.email : 'owner'}. Every change you make goes live on customers’ phones instantly. Last synced ${when}.`
+        : st === 'offline' ? 'Can’t reach the cloud right now. Customers on this device see the last saved copy. Tap Refresh to try again.'
         : 'Changes are saved on this device only. Add your Supabase keys in script.js to go live for everyone.';
       this.seedBtn.hidden = !empty;
     },
@@ -3378,7 +3451,7 @@ select.input {
     async refreshLive() {
       const btn = this.refreshBtn, label = btn.querySelector('.abtn__label');
       if (btn.disabled) return;
-      btn.disabled = true; label.textContent = 'REFRESHINGâ€¦';
+      btn.disabled = true; label.textContent = 'REFRESHING…';
       try {
         if (Cloud.enabled) {
           const r = await Shop.syncCloud({ silent: true });
@@ -3394,7 +3467,7 @@ select.input {
     async seedCloud() {
       const btn = this.seedBtn, label = btn.querySelector('.abtn__label');
       if (btn.disabled || !Cloud.enabled) return;
-      btn.disabled = true; label.textContent = 'SEEDINGâ€¦';
+      btn.disabled = true; label.textContent = 'SEEDING…';
       try {
         const list = Shop.seed.map((p) => Shop.normalize(p));
         const r = await Cloud.insertMany(list);
@@ -3411,6 +3484,249 @@ select.input {
     },
   };
 
+  /* ==========================================================
+     UPI PAY  (unique-paise QR → UTR → server-side verification)
+     Customers cannot read the orders table. They learn the status of THEIR order only,
+     through a random UUID: Realtime broadcast + a polling backup.
+     ========================================================== */
+  const money = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+  const rand = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+  const UpiPay = {
+    KEY: 'thriftuncle.upi.v1',   // survives the reload some phones do after switching to a UPI app
+    TTL: 30 * 60 * 1000,
+    s: null, channel: null, timer: 0, busy: false,
+
+    init() {
+      this.layer = Layers.create($('#pay'), { onOpen: () => this.watch(), onClose: () => this.unwatch() });
+      $('#payCopy').addEventListener('click', async () => Toast.show(await U.copy(CONFIG.upiId) ? 'UPI ID copied' : 'UPI ID: ' + CONFIG.upiId, 3600));
+      $('#paySubmit').addEventListener('click', () => this.submit());
+      $('#payUtr').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); e.target.removeAttribute('aria-invalid'); $('#payErr').textContent = ''; });
+    },
+
+    start(customer, trigger) {
+      const fail = (m) => { Bag.errEl.textContent = m; };
+      if (!Cloud.enabled || !Cloud.sb) return fail('UPI checkout needs the live store. Please order on WhatsApp.');
+      if (!CONFIG.upiId || CONFIG.upiId === 'merchant@upi') return fail('UPI payment is not set up yet. Please order on WhatsApp.');
+      const bagKey = Cart.items.map((p) => p.id).sort().join();
+      const saved = Store.read(this.KEY, null);
+      // Reuse the same code + amount so a customer who already paid can still submit
+      if (saved && saved.bagKey === bagKey && Date.now() - saved.at < this.TTL && saved.status !== 'cancelled') {
+        this.s = saved;
+        if (!saved.submitted) this.s.customer = customer;
+      } else {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const base = Cart.total();
+        this.s = {
+          id: uuid(), at: Date.now(), bagKey, customer, base,
+          code: 'TU-' + Array.from({ length: 4 }, () => chars[rand(36)]).join(''),
+          exact: ((Math.round(base * 100) + 1 + rand(99)) / 100).toFixed(2),
+          items: Cart.items.map((p) => ({ id: p.id, title: p.title, size: p.size, price: p.price })),
+          utr: '', submitted: false, status: 'pending',
+        };
+        $('#payUtr').value = '';
+      }
+      this.save();
+      this.render();
+      this.layer.open(trigger);
+    },
+
+    save() { Store.write(this.KEY, this.s); },
+
+    uri() {
+      return `upi://pay?pa=${CONFIG.upiId}&pn=${encodeURIComponent(CONFIG.upiName)}&am=${this.s.exact}&cu=INR&tn=${encodeURIComponent(this.s.code)}`;
+    },
+
+    drawQR(text) {
+      const box = $('#payQr');
+      box.textContent = '';
+      const opts = { width: 220, height: 220 };
+      const backup = () => {
+        const canvas = document.createElement('canvas');
+        new window.QRious({ element: canvas, value: text, size: 220, level: 'M' });
+        box.appendChild(canvas);
+      };
+      const none = () => { box.textContent = 'QR could not load. Use the Open UPI App button or copy the UPI ID.'; };
+      try {
+        if (window.QRCode) { new window.QRCode(box, { text, ...opts, correctLevel: window.QRCode.CorrectLevel.M }); return; }
+        if (window.QRious) { backup(); return; }
+      } catch (_) { box.textContent = ''; }
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';
+      script.onload = () => { box.textContent = ''; backup(); };
+      script.onerror = none;
+      document.head.appendChild(script);
+    },
+
+    render() {
+      const s = this.s, paid = s.status === 'paid', dead = s.status === 'cancelled';
+      $('#payCode').textContent = s.code;
+      $('#payAmount').textContent = money(s.exact);
+      $('#payForm').hidden = s.submitted;
+      $('#payDone').hidden = !s.submitted;
+      $('#payErr').textContent = '';
+      if (!s.submitted) { this.drawQR(this.uri()); $('#payApp').href = this.uri(); $('#payReceipt').hidden = true; return; }
+      $('#payStatus').textContent = paid ? 'PAYMENT VERIFIED — PIECE LOCKED!' : dead ? 'ORDER NOT APPROVED' : 'VERIFYING YOUR PAYMENT…';
+      $('#payStatus').classList.toggle('is-paid', paid);
+      $('#payInfo').textContent = paid ? 'Your piece is yours. Send the receipt so we can arrange shipping.'
+        : dead ? 'If money left your account, send the receipt on WhatsApp so we can check or refund it.'
+        : 'Order received. You can send the receipt now; verification can take a few minutes.';
+      this.receipt();
+    },
+
+    receipt() {
+      const s = this.s, c = s.customer;
+      const text = ['*THRIFT UNCLE — UPI RECEIPT*', `Order: ${s.code}`,
+        ...s.items.map((p, i) => `${i + 1}. ${p.title} (Size ${p.size}, Ref ${p.id})`),
+        `*Amount paid: ${money(s.exact)}*`, `UTR: ${s.utr}`,
+        `Status: ${s.status === 'paid' ? 'Verified' : 'Awaiting verification'}`,
+        `Name: ${c.name}`, `Delivery: ${c.city}`, ...(c.ig ? [`Instagram: @${c.ig}`] : [])].join('\n');
+      const a = $('#payReceipt');
+      a.href = `https://wa.me/${String(CONFIG.whatsappNumber).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+      a.hidden = false;
+    },
+
+    async submit() {
+      if (this.busy) return;
+      const input = $('#payUtr'), utr = input.value.trim();
+      if (!/^\d{12}$/.test(utr)) { input.setAttribute('aria-invalid', 'true'); $('#payErr').textContent = 'Enter the 12-digit UTR from your UPI app.'; input.focus(); return; }
+      this.busy = true;
+      $('#paySubmit').disabled = true;
+      const s = this.s, c = s.customer;
+      s.utr = utr;
+      // No .select() here: the public may insert but never read
+      const res = await Cloud.call((sb) => sb.from(CONFIG.ordersTable).insert({
+        id: s.id, order_code: s.code, status: 'pending', customer_name: c.name, customer_city: c.city,
+        customer_ig: c.ig || null, items: s.items, base_amount: s.base, exact_amount: s.exact, utr,
+      }));
+      // A timed-out first attempt may have succeeded, so check before reporting failure
+      const exists = res.ok || !!(await this.check());
+      this.busy = false;
+      $('#paySubmit').disabled = false;
+      if (!exists) {
+        this.save(); this.receipt();
+        $('#payErr').textContent = 'We could not record your order. Do not pay again. Retry, or send the receipt on WhatsApp.';
+        return;
+      }
+      s.submitted = true;
+      this.save(); this.render(); this.watch();
+    },
+
+    async check() {
+      const res = await Cloud.call((sb) => sb.rpc('order_status', { p_id: this.s.id }));
+      if (res.ok && res.data) this.apply(res.data);
+      return res.ok && res.data;
+    },
+
+    apply(status) {
+      const s = this.s;
+      if (!s || s.status === status) return;
+      s.status = status;
+      if (status === 'pending') return;
+      s.submitted = true;
+      this.save(); this.render(); this.unwatch();
+      if (status === 'paid') {
+        s.items.forEach((p) => Cart.remove(p.id));
+        Store.drop(this.KEY);
+        Shop.syncCloud({ silent: true });
+      }
+    },
+
+    watch() {
+      this.unwatch();
+      if (!this.s || !this.s.submitted || this.s.status !== 'pending') return;
+      try {
+        this.channel = Cloud.sb.channel('order:' + this.s.id)
+          .on('broadcast', { event: 'status' }, () => this.check())   // re-check the server; never trust the message itself
+          .subscribe();
+      } catch (_) { /* polling below still works */ }
+      this.timer = setInterval(() => this.check(), 5000);
+      this.check();
+    },
+
+    unwatch() {
+      clearInterval(this.timer);
+      if (this.channel) { Cloud.sb.removeChannel(this.channel); this.channel = null; }
+    },
+  };
+
+  /* ==========================================================
+     ORDERS  (owner tab: live list, mark paid, reject)
+     ========================================================== */
+  const Orders = {
+    rows: [], channel: null, armed: null, busy: false,
+
+    init() {
+      this.list = $('#ordersList');
+      this.sum = $('#ordersSum');
+      this.list.addEventListener('click', (e) => this.onClick(e));
+    },
+
+    open() {
+      if (!Cloud.enabled || !Cloud.session) { this.sum.textContent = 'Orders need cloud mode and an owner sign-in.'; return; }
+      if (!this.channel) {
+        this.channel = Cloud.sb.channel('thriftuncle-orders')
+          .on('postgres_changes', { event: '*', schema: 'public', table: CONFIG.ordersTable }, () => this.load())
+          .subscribe();
+      }
+      this.load();
+    },
+
+    stop() {
+      if (this.channel) { Cloud.sb.removeChannel(this.channel); this.channel = null; }
+      this.rows = [];
+      if (this.list) { this.list.textContent = ''; this.sum.textContent = ''; }
+    },
+
+    async load() {
+      const res = await Cloud.call((sb) => sb.from(CONFIG.ordersTable).select('*').order('created_at', { ascending: false }).limit(50));
+      if (!Cloud.session) return;
+      if (!res.ok) { this.sum.textContent = res.msg.includes('table') ? 'Orders table not found. Run supabase/orders.sql.' : res.msg; return; }
+      this.rows = res.data;
+      this.render();
+    },
+
+    render() {
+      const pending = this.rows.filter((o) => o.status === 'pending').length;
+      this.sum.textContent = this.rows.length ? `${pending} pending of ${this.rows.length} recent orders` : 'No orders yet. New UPI orders appear here live.';
+      this.list.innerHTML = this.rows.map((o) => `
+        <li class="order">
+          <div class="order__top"><b>${U.esc(o.order_code)}</b><span class="order__badge is-${U.esc(o.status)}">${U.esc(o.status.toUpperCase())}</span></div>
+          <p class="order__amt">${money(o.exact_amount)}</p>
+          <p>${U.esc(o.customer_name)}, ${U.esc(o.customer_city)}${o.customer_ig ? ' (@' + U.esc(o.customer_ig) + ')' : ''}</p>
+          <p class="order__dim">${(o.items || []).map((p) => `${U.esc(p.title)} (${U.esc(p.size)})`).join('<br>')}</p>
+          <p class="order__dim">UTR ${U.esc(o.utr)} · ${new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+          ${o.status === 'pending' ? `<div class="order__btns">
+            <button class="abtn abtn--solid" type="button" data-paid="${U.esc(o.id)}"><span class="abtn__label">MARK PAID &amp; LOCK ITEMS</span></button>
+            <button class="abtn abtn--danger${this.armed === o.id ? ' is-armed' : ''}" type="button" data-reject="${U.esc(o.id)}"><span class="abtn__label">${this.armed === o.id ? 'TAP AGAIN' : 'REJECT / CANCEL'}</span></button>
+          </div>` : ''}
+        </li>`).join('');
+    },
+
+    async onClick(e) {
+      const btn = e.target.closest('[data-paid],[data-reject]');
+      if (!btn || this.busy) return;
+      const { paid, reject } = btn.dataset;
+      if (reject && this.armed !== reject) {
+        this.armed = reject; this.render();
+        setTimeout(() => { if (this.armed === reject) { this.armed = null; this.render(); } }, 3000);
+        return;
+      }
+      this.busy = true; btn.disabled = true; this.armed = null;
+      const res = paid
+        ? await Cloud.call((sb) => sb.rpc('admin_mark_paid', { p_id: paid }))
+        : await Cloud.call((sb) => sb.from(CONFIG.ordersTable).update({ status: 'cancelled' }).eq('id', reject).eq('status', 'pending').select('id'));
+      this.busy = false;
+      const done = res.ok && (paid ? res.data === true : res.data.length > 0);
+      Toast.show(done ? (paid ? 'Marked paid. Items locked.' : 'Order cancelled')
+        : res.msg || (paid ? 'Not marked: an item is already sold or the order changed.' : 'Order was already updated.'), 4200);
+      await this.load();
+      if (done && paid) Shop.syncCloud({ silent: true });
+    },
+  };
+
   window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, Hero, DeepLink, QuickView, Bag, Admin };   // handy for the console / future milestones
 
   /* ==========================================================
@@ -3419,13 +3735,15 @@ select.input {
   function boot() {
     Cart.setCount(0);
     Layers.init();
-    DeepLink.init();                   // read ?piece=â€¦ (opens after the intro)
+    DeepLink.init();                   // read ?piece=… (opens after the intro)
     Cloud.init();                      // decides Cloud vs Local Preview mode from CONFIG
     Shop.init();                       // grid renders even if GSAP fails to load (cloud mode: from the cached copy)
     if (!Cloud.enabled || Shop.products.length) Cart.restore();   // bag survives a refresh (cloud + nothing cached: restored after first sync)
     QuickView.init();
     Bag.init();
     Admin.init();
+    UpiPay.init();
+    Orders.init();
     Shop.syncCloud();                  // cloud mode: fetch the live catalogue while the intro plays (no-op in local mode)
 
     if (!window.gsap) { Intro.skip(); return; }
@@ -3445,6 +3763,4 @@ select.input {
   const safety = new Promise((r) => setTimeout(r, 1500));   // never block longer than 1.5s
   Promise.race([ready, safety]).then(boot);
 })();
-
-
 
