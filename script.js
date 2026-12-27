@@ -709,7 +709,7 @@
         ] },
     ],
 
-    CATEGORIES: ['jackets', 'tees', 'hoodies', 'bottoms'],
+    CATEGORIES: ['jackets', 'tees', 'hoodies', 'sweatshirts', 'sweaters', 'bottoms', 'pants', 'caps', 'shoes'],
     seed: [],
     active: 'all',
     cards: [],
@@ -1416,6 +1416,7 @@
     armTimer: 0,
     working: false,        // an inventory / upload action is in flight (prevents double taps)
     saving: false,
+    editingId: null,
     fails: 0, lockUntil: 0,   // client-side cool-down after repeated wrong passwords (Supabase rate-limits server-side too)
     signing: false,
 
@@ -1428,14 +1429,17 @@
         gate: q('#adminGate'), email: q('#adminEmail'), pass: q('#adminPass'), gateBtn: q('#gateSubmit'), gateErr: q('#gateErr'), consoleEl: q('#adminConsole'), lockBtn: q('#adminLock'),
         tabs: [...rootEl.querySelectorAll('.tab')],
         panes: { add: q('#tabAdd'), stock: q('#tabStock'), data: q('#tabData'), orders: q('#tabOrders') },
-        form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'),
+        form: q('#addForm'), msg: q('#addMsg'), files: q('#afFiles'), busy: q('#afBusy'), prev: q('#afPrev'), submitBtn: q('#afSubmit'), cancelBtn: q('#afCancel'),
         stockList: q('#stockList'), stockSum: q('#stockSum'),
         badge: q('#cloudBadge'), stats: q('#dataStats'), note: q('#dataNote'),
         refreshBtn: q('#refreshLive'), seedBtn: q('#seedCloud'),
       });
       this.f = { title: q('#afTitle'), cat: q('#afCat'), price: q('#afPrice'), size: q('#afSize'), cond: q('#afCond'), fit: q('#afFit'), urls: q('#afUrls') };
 
-      this.layer = Layers.create(rootEl, { onOpen: () => this.sync() });
+      this.layer = Layers.create(rootEl, {
+        onOpen: () => this.sync(),
+        onClose: () => { if (this.editingId) this.cancelEdit(); },
+      });
       U.imageFallback(this.stockList);
 
       // Triggers: footer credit + Ctrl/Cmd-free shortcut Ctrl + Shift + A
@@ -1450,6 +1454,7 @@
       this.gate.addEventListener('submit', (e) => { e.preventDefault(); this.tryLogin(); });
       this.lockBtn.addEventListener('click', () => this.lock());
       this.tabs.forEach((t) => t.addEventListener('click', () => this.showTab(t.dataset.tab)));
+      this.cancelBtn.addEventListener('click', () => this.cancelEdit());
 
       this.files.addEventListener('change', () => this.addFiles(this.files.files));
       this.prev.addEventListener('click', (e) => {
@@ -1476,6 +1481,7 @@
 
     sync() {
       const ok = this.isOwner();
+      if (!ok) this.cancelEdit();
       this.unlocked = ok;
       this.gate.hidden = ok;
       this.consoleEl.hidden = !ok;
@@ -1535,11 +1541,13 @@
     lock() {
       Cloud.signOut();                                   // clears Cloud.session immediately, finishes the request in the background
       Orders.stop();
+      this.cancelEdit();
       this.sync();
       this.email.focus({ preventScroll: true });
     },
 
     showTab(name) {
+      if (this.editingId && name !== 'add') this.cancelEdit();
       this.activeTab = name;
       this.tabs.forEach((t) => {
         const on = t.dataset.tab === name;
@@ -1616,12 +1624,13 @@
     setSaving(on, text) {
       this.saving = on;
       this.submitBtn.disabled = on;
-      this.submitBtn.querySelector('.btn__label').textContent = on ? (text || 'SAVING…') : 'ADD TO THE DROP +';
+      this.submitBtn.querySelector('.btn__label').textContent = on ? (text || 'SAVING…') : this.editingId ? 'SAVE CHANGES ✓' : 'ADD TO THE DROP +';
     },
 
     async submitItem() {
       if (this.saving) return;
       const f = this.f;
+      const editingId = this.editingId;
       const title = f.title.value.trim();
       const price = Math.round(Number(f.price.value));
       const size = f.size.value.trim();
@@ -1637,8 +1646,8 @@
 
       this.say('');
       this.setSaving(true, photos.length ? 'UPLOADING…' : 'SAVING…');
-      const id = Shop.nextId();
-      const hosted = [];                                          // photo links that belong to this new item
+      const id = editingId || Shop.nextId();
+      const hosted = [];
       try {
         for (let i = 0; i < photos.length; i++) {                // one by one: gentle on phone memory + mobile data
           if (Cloud.enabled) {
@@ -1652,14 +1661,43 @@
         }
         this.busy.textContent = '';
 
-        const product = Shop.normalize({ id, title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), isSoldOut: false, images: [...hosted, ...urls] });
-        const res = await Shop.add(product);
-        if (!res.ok) throw new Error(res.msg);
+        const existing = editingId ? Shop.get(editingId) : null;
+        if (editingId && !existing) throw new Error('Item not found. Refresh the inventory and try again.');
+        const product = Shop.normalize({
+          id, title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(),
+          isSoldOut: existing ? existing.isSoldOut : false, images: [...hosted, ...urls],
+        });
+        if (editingId) {
+          const patch = { title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), images: product.images };
+          if (Cloud.enabled) {
+            const res = await Cloud.update(editingId, patch);
+            if (!res.ok) throw new Error(res.msg);
+          }
+          const index = Shop.products.findIndex((p) => p.id === editingId);
+          if (index < 0) throw new Error('Item not found. Refresh the inventory and try again.');
+          const before = Shop.products[index];
+          Shop.products[index] = product;
+          if (!Shop.save() && !Cloud.enabled) {
+            Shop.products[index] = before;
+            throw new Error(Shop.FULL_MSG);
+          }
+          Shop.refresh();
+          this.form.reset();
+          this.clearPhotos();
+          this.editingId = null;
+          this.cancelBtn.hidden = true;
+          this.setSaving(false);
+          this.say('', true);
+          Toast.show('Piece updated');
+        } else {
+          const res = await Shop.add(product);
+          if (!res.ok) throw new Error(res.msg);
 
-        this.form.reset();
-        this.clearPhotos();
-        this.say(Cloud.enabled ? `Added “${product.title}”. It's live for every customer now.` : `Added “${product.title}” to the drop. It's live on this device.`, true);
-        Toast.show('New piece added to the drop');
+          this.form.reset();
+          this.clearPhotos();
+          this.say(Cloud.enabled ? `Added “${product.title}”. It's live for every customer now.` : `Added “${product.title}” to the drop. It's live on this device.`, true);
+          Toast.show('New piece added to the drop');
+        }
       } catch (err) {
         if (Cloud.enabled && hosted.length) Cloud.removeFiles(hosted);   // don't leave orphan photos behind
         this.say(String((err && err.message) || 'Could not add the item. Try again.'));
@@ -1667,6 +1705,36 @@
         this.busy.textContent = '';
         this.setSaving(false);
       }
+    },
+
+    beginEdit(id) {
+      const p = Shop.get(id);
+      if (!p) { Toast.show('Item not found. Refresh the inventory and try again.', 4200); return; }
+      this.cancelEdit();
+      this.editingId = p.id;
+      this.f.title.value = p.title;
+      this.f.cat.value = p.category;
+      this.f.price.value = p.price;
+      this.f.size.value = p.size;
+      this.f.cond.value = p.condition;
+      this.f.fit.value = p.fit;
+      this.f.urls.value = p.images.join('\n');
+      this.cancelBtn.hidden = false;
+      this.setSaving(false);
+      this.say('');
+      this.showTab('add');
+    },
+
+    cancelEdit() {
+      if (!this.form) return;
+      this.editingId = null;
+      this.form.reset();
+      this.files.value = '';
+      this.busy.textContent = '';
+      this.clearPhotos();
+      this.cancelBtn.hidden = true;
+      this.say('');
+      this.setSaving(false);
     },
 
     /* ---------- MANAGE ITEMS ---------- */
@@ -1687,6 +1755,7 @@
               <button type="button" data-set="live" aria-pressed="${!p.isSoldOut}"><span>AVAILABLE (1 OF 1)</span></button>
               <button type="button" data-set="sold" aria-pressed="${p.isSoldOut}"><span>SOLD OUT</span></button>
             </div>
+            <button class="stock__edit" type="button" data-edit>EDIT</button>
             <button class="stock__del${this.armedId === p.id ? ' is-armed' : ''}" type="button" data-del>${this.armedId === p.id ? 'CONFIRM?' : 'DELETE'}</button>
           </div>
         </li>`).join('');
@@ -1697,6 +1766,13 @@
       if (!row || this.working) return;
       const id = row.dataset.id;
       const set = e.target.closest('[data-set]');
+
+      if (e.target.closest('[data-edit]')) {
+        this.armedId = null;
+        clearTimeout(this.armTimer);
+        this.beginEdit(id);
+        return;
+      }
 
       if (set) {
         const sold = set.dataset.set === 'sold';

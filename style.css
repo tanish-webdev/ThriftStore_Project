@@ -1019,6 +1019,11 @@ select.input {
 .console__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px var(--pad) 32px; }
 
 .aform { display: grid; gap: 16px; }
+.aform__actions { display: flex; gap: 8px; }
+.aform__actions .btn { flex: 1; min-width: 0; padding-inline: 12px; }
+.aform__cancel { flex: none; min-height: 54px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; color: var(--silver-dim); font-size: 10px; letter-spacing: .1em; transition: color .25s, border-color .25s; }
+.aform__cancel:hover { color: var(--silver); border-color: rgba(226,226,232,.38); }
+.aform__cancel[hidden] { display: none; }
 .aform__msg { min-height: 1.2em; font-size: 12.5px; color: #d6a2ab; }
 .aform__msg.is-ok { color: var(--silver); }
 .drop {
@@ -1055,6 +1060,8 @@ select.input {
 .seg button[aria-pressed="true"]::before { opacity: 1; }
 .seg button[data-set="sold"][aria-pressed="true"] { color: #fff; }
 .seg button[data-set="sold"][aria-pressed="true"]::before { background: #6a3640; }
+.stock__edit { flex: none; min-width: 68px; min-height: 44px; padding: 0 10px; font-size: 10px; letter-spacing: .1em; border: 1px solid var(--line); border-radius: 2px; color: var(--silver-dim); transition: color .25s, border-color .25s; }
+.stock__edit:hover { color: var(--silver); border-color: rgba(226,226,232,.38); }
 .stock__del { flex: none; min-width: 84px; min-height: 44px; padding: 0 10px; font-size: 10px; letter-spacing: .1em; border: 1px solid rgba(168, 92, 106, .45); border-radius: 2px; color: #c7a4aa; transition: background .25s, color .25s; }
 .stock__del.is-armed { background: rgba(168, 92, 106, .6); color: #fff; border-color: transparent; }
 .stock__empty { padding: 28px 0; text-align: center; color: var(--silver-dim); }

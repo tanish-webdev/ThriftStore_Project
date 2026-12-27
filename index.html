@@ -163,7 +163,12 @@
         <button class="pill" type="button" data-filter="jackets" aria-pressed="false"><span>JACKETS</span></button>
         <button class="pill" type="button" data-filter="tees" aria-pressed="false"><span>TEES</span></button>
         <button class="pill" type="button" data-filter="hoodies" aria-pressed="false"><span>HOODIES</span></button>
+        <button class="pill" type="button" data-filter="sweatshirts" aria-pressed="false"><span>SWEATSHIRTS</span></button>
+        <button class="pill" type="button" data-filter="sweaters" aria-pressed="false"><span>SWEATERS</span></button>
         <button class="pill" type="button" data-filter="bottoms" aria-pressed="false"><span>BOTTOMS</span></button>
+        <button class="pill" type="button" data-filter="pants" aria-pressed="false"><span>PANTS</span></button>
+        <button class="pill" type="button" data-filter="caps" aria-pressed="false"><span>CAPS</span></button>
+        <button class="pill" type="button" data-filter="shoes" aria-pressed="false"><span>SHOES</span></button>
       </div>
     </nav>
 
@@ -374,7 +379,12 @@
                     <option value="jackets">Jackets</option>
                     <option value="tees">Tees</option>
                     <option value="hoodies">Hoodies</option>
+                    <option value="sweatshirts">Sweatshirts</option>
+                    <option value="sweaters">Sweaters</option>
                     <option value="bottoms">Bottoms</option>
+                    <option value="pants">Pants</option>
+                    <option value="caps">Caps</option>
+                    <option value="shoes">Shoes</option>
                   </select>
                 </label>
                 <label class="field">
@@ -415,7 +425,10 @@
               </label>
 
               <p class="aform__msg" id="addMsg" role="status"></p>
-              <button class="btn btn--block" id="afSubmit" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
+              <div class="aform__actions">
+                <button class="aform__cancel" id="afCancel" type="button" hidden>CANCEL EDIT</button>
+                <button class="btn btn--block" id="afSubmit" type="submit"><span class="btn__label">ADD TO THE DROP +</span></button>
+              </div>
             </form>
           </section>
 
