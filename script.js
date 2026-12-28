@@ -19,11 +19,14 @@
     upiId: '8171204902@axl',             // owner's UPI ID (UPI checkout stays disabled until you change this)
     upiName: 'Thrift Uncle',           // payee display name
     ordersTable: 'orders',
+    nextDropISO: '',                   // fallback only, e.g. '2027-01-15T19:00:00+05:30' (Admin → DATA overrides it)
+    nextDropLabel: 'NEXT DROP IN',
+    googleLogin: false,                // true once Google is enabled in Supabase → Auth → Providers
 
     // ☁ SUPABASE CLOUD SYNC — paste both values from Supabase → Project Settings → API.
     //   Leave BOTH blank to run in Local Preview Mode (nothing breaks, edits stay on this device only).
     supabaseUrl: 'https://alltqhpxlishuuvoezdb.supabase.co',                  // Project URL, e.g. 'https://abcdxyz.supabase.co'
-    supabaseAnonKey: 'sb_publishable_FWC0Jy-pqEZbGF_UM9lMkQ_9hcRa8AO',              // "anon public" key (safe to ship in the browser; never paste the service_role key!)
+    supabaseAnonKey: 'sb_publishable_FWC0Jy-pqEZbGF_UM9lMkQ_9hcRa8AO',              // anon/public key; never place a service_role key in browser code
     storageBucket: 'product-images',  // Storage bucket for uploaded photos (must be PUBLIC, see README)
     // ▲▲▲ EDIT THESE ▲▲▲ ------------------------------------------------------
 
@@ -400,8 +403,10 @@
       try {
         const { data } = await this.sb.auth.getSession();
         this.session = (data && data.session) || null;
+        if (this.session && (await this.sb.rpc('is_store_owner')).data === false) await this.signOut();
       } catch (_) { this.session = null; }
       this.sb.auth.onAuthStateChange((_event, session) => {
+        if (this.verifying) return;                               // not trusted until is_store_owner() passes
         this.session = session || null;
         setTimeout(() => Admin.onAuthChange(), 0);                 // defer: never await Supabase inside this callback
       });
@@ -410,12 +415,16 @@
 
     async signIn(email, password) {
       if (!this.sb) return { ok: false, msg: 'Cloud library did not load. Check your internet and refresh the page.' };
+      this.verifying = true;
       try {
         const { data, error } = await this.timeout(this.sb.auth.signInWithPassword({ email, password }), 15000);
         if (error) throw error;
+        const owner = await this.timeout(this.sb.rpc('is_store_owner'), 15000);
+        if (owner.data !== true) { await this.signOut(); return { ok: false, msg: 'This account is not a store owner.' }; }
         this.session = data.session;
         return { ok: true };
-      } catch (err) { return { ok: false, msg: this.explainAuth(err) }; }
+      } catch (err) { await this.signOut(); return { ok: false, msg: this.explainAuth(err) }; }
+      finally { this.verifying = false; }
     },
 
     /** LOCK: the screen locks instantly; the sign-out request finishes in the background. */
@@ -623,6 +632,8 @@
       });
       out.push(line);
       out.push(`*TOTAL: ${U.price(this.total())}*  (${this.items.length} piece${this.items.length === 1 ? '' : 's'}, all 1 of 1)`);
+      const rw = Rewards.active();
+      if (rw) out.push(`Reward: ${Rewards.LABEL[rw.prize]} (${rw.code}, to be verified)`, `*PAYABLE: ${U.price(this.total() - rw.amount_off)}*`);
       out.push(line);
       out.push('*CUSTOMER*');
       out.push(`Name: ${c.name}`);
@@ -709,7 +720,7 @@
         ] },
     ],
 
-    CATEGORIES: ['jackets', 'tees', 'hoodies', 'sweatshirts', 'sweaters', 'bottoms', 'pants', 'caps', 'shoes'],
+    CATEGORIES: ['combos', 'jackets', 'tees', 'hoodies', 'sweatshirts', 'sweaters', 'bottoms', 'pants', 'caps', 'shoes'],
     seed: [],
     active: 'all',
     cards: [],
@@ -891,12 +902,13 @@
         <button class="card__media" type="button" data-open="${U.esc(p.id)}" aria-label="Quick view: ${title}">
           <span class="card__ph" aria-hidden="true"><img src="logo.png" alt="" draggable="false"><span>${p.category.toUpperCase()}</span></span>
           ${n ? `<img class="card__img" src="${U.esc(p.images[0])}" alt="" width="640" height="800" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
-          <span class="tag tag--status ${sold ? 'tag--sold' : 'tag--one'}">${sold ? 'SOLD OUT' : '1 OF 1'}</span>
-          <span class="tag tag--size">SIZE ${U.esc(p.size)}</span>
+          <span class="tag tag--status ${sold ? 'tag--sold' : 'tag--one'}">${sold ? 'SOLD OUT' : p.category === 'combos' ? 'FULL FIT • COMBO' : '1 OF 1'}</span>
+          ${p.category === 'combos' ? '' : `<span class="tag tag--size">SIZE ${U.esc(p.size)}</span>`}
           ${n > 1 ? `<span class="tag tag--count" aria-label="${n} photos">1/${n}</span>` : ''}
         </button>
         <div class="card__body">
           <h3 class="card__title"><button class="card__titlebtn" type="button" data-open="${U.esc(p.id)}">${title}</button></h3>
+          ${p.category === 'combos' && p.fit ? `<p class="card__fit">${U.esc(p.fit)}</p>` : ''}
           <div class="card__row">
             <span class="card__price">${U.price(p.price)}</span>
             <span class="card__cond">COND ${U.esc(p.condition)}</span>
@@ -1205,7 +1217,7 @@
       const p = this.product;
       if (!p || !this.rootEl) return;
       const sold = p.isSoldOut, inBag = Cart.has(p.id);
-      this.status.textContent = sold ? 'SOLD OUT' : '1 OF 1';
+      this.status.textContent = sold ? 'SOLD OUT' : p.category === 'combos' ? 'FULL FIT • COMBO' : '1 OF 1';
       this.status.className = 'tag tag--status ' + (sold ? 'tag--sold' : 'tag--one');
       this.price.textContent = U.price(p.price);
       this.price.classList.toggle('is-sold', sold);
@@ -1283,13 +1295,17 @@
       const items = Cart.items;
       this.panel.classList.toggle('is-empty', items.length === 0);
       this.countEl.textContent = items.length;
-      this.totalEl.textContent = U.price(Cart.total());
+      const rw = Rewards.active();
+      this.totalEl.textContent = U.price(Cart.total() - (rw ? rw.amount_off : 0));
+      const note = $('#bagReward');
+      note.hidden = !rw;
+      note.textContent = rw ? `✓ ${Rewards.LABEL[rw.prize]} applied (${rw.code})` : '';
       this.list.innerHTML = items.map((p) => `
         <li class="bagitem">
           <div class="bagitem__thumb">${p.images[0] ? `<img src="${U.esc(p.images[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}</div>
           <div>
             <p class="bagitem__title">${U.esc(p.title)}</p>
-            <p class="bagitem__meta">SIZE ${U.esc(p.size)} • 1 OF 1</p>
+            <p class="bagitem__meta">${p.category === 'combos' ? U.esc(p.fit || 'FULL FIT • COMBO') : `SIZE ${U.esc(p.size)} • 1 OF 1`}</p>
             <p class="bagitem__price">${U.price(p.price)}</p>
           </div>
           <button class="bagitem__remove" type="button" data-remove="${U.esc(p.id)}" aria-label="Remove ${U.esc(p.title)} from bag">Remove</button>
@@ -1321,6 +1337,7 @@
       const c = this.customer();
       if (!this.validate(c)) return;
 
+      if (mode === 'upi') await Rewards.load();                  // fresh server state before quoting a price
       if (mode === 'copy') {
         const ok = await U.copy(Cart.message(c));
         Toast.show(ok ? 'Order summary copied. Paste it in WhatsApp.' : 'Could not copy. Use the WhatsApp button instead.', 3200);
@@ -1557,7 +1574,7 @@
       });
       Object.entries(this.panes).forEach(([k, pane]) => { pane.hidden = k !== name; });
       if (name === 'stock') this.renderStock();
-      if (name === 'data') this.renderData();
+      if (name === 'data') { this.renderData(); Drop.fill(); }
       if (name === 'orders') Orders.open();
       const body = this.rootEl.querySelector('.console__body');
       if (body) body.scrollTop = 0;
@@ -1714,6 +1731,7 @@
       this.editingId = p.id;
       this.f.title.value = p.title;
       this.f.cat.value = p.category;
+      $('#comboHint').hidden = p.category !== 'combos';
       this.f.price.value = p.price;
       this.f.size.value = p.size;
       this.f.cond.value = p.condition;
@@ -1891,7 +1909,8 @@
       const fail = (m) => { Bag.errEl.textContent = m; };
       if (!Cloud.enabled || !Cloud.sb) return fail('UPI checkout needs the live store. Please order on WhatsApp.');
       if (!CONFIG.upiId || CONFIG.upiId === 'merchant@upi') return fail('UPI payment is not set up yet. Please order on WhatsApp.');
-      const bagKey = Cart.items.map((p) => p.id).sort().join();
+      const rw = Rewards.active();
+      const bagKey = Cart.items.map((p) => p.id).sort().join() + (rw ? rw.code : '');
       const saved = Store.read(this.KEY, null);
       // Reuse the same code + amount so a customer who already paid can still submit
       if (saved && saved.bagKey === bagKey && Date.now() - saved.at < this.TTL && saved.status !== 'cancelled') {
@@ -1899,9 +1918,9 @@
         if (!saved.submitted) this.s.customer = customer;
       } else {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        const base = Cart.total();
+        const base = Cart.total() - (rw ? rw.amount_off : 0);
         this.s = {
-          id: uuid(), at: Date.now(), bagKey, customer, base,
+          id: uuid(), at: Date.now(), reward: rw ? rw.code : null, perk: rw ? Rewards.LABEL[rw.prize] : '', bagKey, customer, base,
           code: 'TU-' + Array.from({ length: 4 }, () => chars[rand(36)]).join(''),
           exact: ((Math.round(base * 100) + 1 + rand(99)) / 100).toFixed(2),
           items: Cart.items.map((p) => ({ id: p.id, title: p.title, size: p.size, price: p.price })),
@@ -1959,7 +1978,7 @@
 
     receipt() {
       const s = this.s, c = s.customer;
-      const text = ['*THRIFT UNCLE — UPI RECEIPT*', `Order: ${s.code}`,
+      const text = ['*THRIFT UNCLE — UPI RECEIPT*', `Order: ${s.code}`, ...(s.reward ? [`Reward: ${s.perk} (${s.reward})`] : []),
         ...s.items.map((p, i) => `${i + 1}. ${p.title} (Size ${p.size}, Ref ${p.id})`),
         `*Amount paid: ${money(s.exact)}*`, `UTR: ${s.utr}`,
         `Status: ${s.status === 'paid' ? 'Verified' : 'Awaiting verification'}`,
@@ -1978,7 +1997,8 @@
       const s = this.s, c = s.customer;
       s.utr = utr;
       // No .select() here: the public may insert but never read
-      const res = await Cloud.call((sb) => sb.from(CONFIG.ordersTable).insert({
+      const res = await Cloud.call((sb) => (s.reward ? Rewards.sb : sb).from(CONFIG.ordersTable).insert({
+        reward_code: s.reward || null,
         id: s.id, order_code: s.code, status: 'pending', customer_name: c.name, customer_city: c.city,
         customer_ig: c.ig || null, items: s.items, base_amount: s.base, exact_amount: s.exact, utr,
       }));
@@ -1992,7 +2012,7 @@
         return;
       }
       s.submitted = true;
-      this.save(); this.render(); this.watch();
+      this.save(); this.render(); this.watch(); Rewards.load();
     },
 
     async check() {
@@ -2076,6 +2096,7 @@
         <li class="order">
           <div class="order__top"><b>${U.esc(o.order_code)}</b><span class="order__badge is-${U.esc(o.status)}">${U.esc(o.status.toUpperCase())}</span></div>
           <p class="order__amt">${money(o.exact_amount)}</p>
+          ${o.perk ? `<p><b>REWARD: ${U.esc(o.perk)}</b> (${U.esc(o.reward_code)})</p>` : ''}
           <p>${U.esc(o.customer_name)}, ${U.esc(o.customer_city)}${o.customer_ig ? ' (@' + U.esc(o.customer_ig) + ')' : ''}</p>
           <p class="order__dim">${(o.items || []).map((p) => `${U.esc(p.title)} (${U.esc(p.size)})`).join('<br>')}</p>
           <p class="order__dim">UTR ${U.esc(o.utr)} · ${new Date(o.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
@@ -2111,6 +2132,134 @@
   window.ThriftUncle = { CONFIG, Cloud, Cart, Shop, Hero, DeepLink, QuickView, Bag, Admin };   // handy for the console / future milestones
 
   /* ==========================================================
+     DROP COUNTDOWN  (store_settings row, CONFIG fallback)
+     ========================================================== */
+  const Drop = {
+    KEY: 'thriftuncle.drop.v1', iso: '', label: '', timer: 0,
+    async init() {
+      this.box = $('#dropTimer');
+      $('#dcSave').addEventListener('click', () => this.save($('#dcWhen').value));
+      $('#dcClear').addEventListener('click', () => this.save(''));
+      $('#dcClaim').addEventListener('click', async () => {
+        const res = await Cloud.call((sb) => sb.rpc('claim_reward', { p_code: $('#dcCode').value.trim().toUpperCase() }));
+        Toast.show(res.ok ? res.data : res.msg, 6000);
+      });
+      $('#afCat').addEventListener('change', (e) => { $('#comboHint').hidden = e.target.value !== 'combos'; });
+      $('#addForm').addEventListener('reset', () => { $('#comboHint').hidden = true; });
+      this.apply(Store.read(this.KEY, null));
+      if (!Cloud.enabled || !Cloud.sb) return;
+      const res = await Cloud.call((sb) => sb.from('store_settings').select('*').eq('id', 1).maybeSingle());
+      if (res.ok && res.data) { this.apply(res.data); Store.write(this.KEY, res.data); }
+    },
+    apply(row) {
+      this.iso = row ? row.next_drop || '' : CONFIG.nextDropISO;
+      this.label = (row && row.drop_label) || CONFIG.nextDropLabel;
+      if (row && row.drop_no) { CONFIG.dropNumber = row.drop_no; Hero.update(); }
+      clearInterval(this.timer);
+      this.timer = setInterval(() => this.tick(), 1000);
+      this.tick();
+    },
+    tick() {
+      const left = Math.floor((Date.parse(this.iso) - Date.now()) / 1000);
+      this.box.hidden = !(left > 0);
+      if (this.box.hidden) return;
+      $('#dropLabel').textContent = this.label;
+      const v = [left / 86400, (left / 3600) % 24, (left / 60) % 60, left % 60];
+      this.box.querySelectorAll('b').forEach((b, i) => { b.textContent = U.pad2(Math.floor(v[i])); });
+    },
+    fill() {
+      const d = new Date(this.iso);
+      $('#dcWhen').value = isNaN(d) ? '' : new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      $('#dcLabel').value = this.label;
+      $('#dcNo').value = CONFIG.dropNumber;
+    },
+    async save(when) {
+      const row = { id: 1, next_drop: when ? new Date(when).toISOString() : null, drop_label: $('#dcLabel').value.trim(), drop_no: Math.max(1, parseInt($('#dcNo').value, 10) || 1) };
+      if (Cloud.enabled) {
+        const res = await Cloud.call((sb) => sb.from('store_settings').upsert(row));
+        if (!res.ok) return Toast.show(res.msg, 4200);
+      }
+      Store.write(this.KEY, row); this.apply(row); this.fill();
+      Toast.show(when ? 'Countdown saved' : 'Countdown cleared');
+    },
+  };
+
+  /* ==========================================================
+     REWARDS  (separate customer session; the server picks every prize)
+     ========================================================== */
+  const Rewards = {
+    ORDER: ['off150', 'off300', 'ship', 'gift', 'none'],
+    LABEL: { off150: '₹150 OFF', off300: '₹300 OFF', ship: 'FREE SHIPPING', gift: 'FREE MYSTERY TEE / CAP', none: 'BETTER LUCK NEXT DROP' },
+    SHORT: ['₹150 OFF', '₹300 OFF', 'FREE SHIP', 'FREE TEE/CAP', 'NEXT DROP'],
+    sb: null, user: null, reward: null, turns: 0, busy: false,
+
+    init() {
+      this.layer = Layers.create($('#rewards'), { onOpen: () => this.load() });
+      $('#rwBtn').addEventListener('click', () => this.layer.open($('#rwBtn')));
+      $('#wheel').innerHTML = this.SHORT.map((t, i) => `<span style="transform:rotate(${i * 72 + 36}deg)">${t}</span>`).join('');
+      $('#rwGoogle').hidden = !CONFIG.googleLogin;
+      $('#rwAuth').addEventListener('submit', (e) => { e.preventDefault(); this.auth('password'); });
+      $('#rewards').addEventListener('click', (e) => { const b = e.target.closest('[data-rw]'); if (b) this.auth(b.dataset.rw); });
+      $('#rwSpin').addEventListener('click', () => this.spin());
+      document.addEventListener('cart:change', () => this.render());
+      if (!Cloud.enabled || !Cloud.sb) return this.say('Rewards open when the live store is connected.');
+      this.sb = window.supabase.createClient(CONFIG.supabaseUrl.trim().replace(/\/+$/, ''), CONFIG.supabaseAnonKey.trim(), {
+        auth: { storageKey: 'thriftuncle.member.v1', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      });
+      this.sb.auth.onAuthStateChange((_e, session) => { this.user = session ? session.user : null; setTimeout(() => this.load(), 0); });
+    },
+    say(t) { $('#rwMsg').textContent = t; },
+    async auth(mode) {
+      if (!this.sb) return;
+      const a = this.sb.auth, back = location.origin + location.pathname;
+      const email = $('#rwEmail').value.trim(), password = $('#rwPass').value;
+      if (mode === 'out') { await a.signOut({ scope: 'local' }); return this.say('Signed out.'); }
+      if (mode === 'google') return a.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
+      if (!email || (mode !== 'link' && password.length < 6)) return this.say(mode === 'link' ? 'Enter your email.' : 'Enter your email and a password of 6+ characters.');
+      this.say('Working…');
+      const { data, error } = mode === 'link' ? await a.signInWithOtp({ email, options: { emailRedirectTo: back } })
+        : mode === 'signup' ? await a.signUp({ email, password, options: { emailRedirectTo: back } })
+        : await a.signInWithPassword({ email, password });
+      this.say(error ? error.message : data.session ? '' : 'Check your inbox and tap the link.');
+    },
+    async load() {
+      if (!this.sb) return;
+      if (!this.user) this.reward = null;
+      else {
+        const { data, error } = await this.sb.rpc('my_reward');
+        if (!error) this.reward = data;
+      }
+      this.render(); Bag.render();
+    },
+    render() {
+      if (!this.sb) return;
+      $('#rwAuth').hidden = !!this.user;
+      $('#rwPlay').hidden = !this.user;
+      const r = this.reward;
+      $('#rwSpin').disabled = !!r || this.busy;
+      if (!this.user || this.busy) return;
+      this.say(!r ? 'You have 1 spin for this drop.'
+        : r.prize === 'none' ? 'Better luck next drop.'
+        : r.used ? `${this.LABEL[r.prize]} has been used.`
+        : `${this.LABEL[r.prize]} • orders of ${U.price(r.min_order)}+ • ${r.code}`);
+    },
+    async spin() {
+      if (this.busy || !this.user) return;
+      this.busy = true; $('#rwSpin').disabled = true; this.say('Spinning…');
+      const { data, error } = await this.sb.rpc('spin_wheel');
+      if (error) { this.busy = false; $('#rwSpin').disabled = false; return this.say(error.message); }
+      this.turns += 5;
+      $('#wheel').style.transform = `rotate(${this.turns * 360 + 324 - this.ORDER.indexOf(data.prize) * 72}deg)`;
+      setTimeout(() => { this.busy = false; this.load(); }, CONFIG.reducedMotion ? 0 : 4300);
+    },
+    /** The reward that applies to the current bag, if any. check_order() re-validates it. */
+    active() {
+      const r = this.reward;
+      return r && !r.used && r.prize !== 'none' && Cart.total() >= r.min_order ? r : null;
+    },
+  };
+
+  /* ==========================================================
      BOOT
      ========================================================== */
   function boot() {
@@ -2125,6 +2274,8 @@
     Admin.init();
     UpiPay.init();
     Orders.init();
+    Drop.init();
+    Rewards.init();
     Shop.syncCloud();                  // cloud mode: fetch the live catalogue while the intro plays (no-op in local mode)
 
     if (!window.gsap) { Intro.skip(); return; }

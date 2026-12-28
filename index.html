@@ -95,6 +95,7 @@
     </a>
 
     <!-- Cart: badge is updated from script.js; click opens the slide-out Bag drawer (#bag) -->
+    <button class="rw-btn" id="rwBtn" type="button" aria-haspopup="dialog" data-reveal>REWARDS</button>
     <button class="cart" id="cartBtn" type="button" aria-label="Open cart, 0 items" aria-haspopup="dialog" data-reveal>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"/>
@@ -113,6 +114,8 @@
 
     <div class="hero__inner">
       <p class="badge" id="dropBadge" data-state="default" data-reveal><i class="star badge__mark" aria-hidden="true"></i><span id="dropBadgeText" aria-live="polite">1 OF 1 CURATED ARCHIVE • INDIA</span></p>
+
+      <div class="drop-timer" id="dropTimer" hidden><p id="dropLabel"></p><div><span><b>00</b>DAYS</span><span><b>00</b>HRS</span><span><b>00</b>MIN</span><span><b>00</b>SEC</span></div></div>
 
       <h1 class="hero__title">
         <span class="line line--chrome" data-reveal><span class="w">RARE</span> <span class="w">STREETWEAR.</span></span>
@@ -160,6 +163,7 @@
     <nav class="filters" id="filters" aria-label="Filter the archive">
       <div class="filters__scroll">
         <button class="pill is-active" type="button" data-filter="all" aria-pressed="true"><span>ALL</span></button>
+        <button class="pill" type="button" data-filter="combos" aria-pressed="false"><span>COMBOS</span></button>
         <button class="pill" type="button" data-filter="jackets" aria-pressed="false"><span>JACKETS</span></button>
         <button class="pill" type="button" data-filter="tees" aria-pressed="false"><span>TEES</span></button>
         <button class="pill" type="button" data-filter="hoodies" aria-pressed="false"><span>HOODIES</span></button>
@@ -306,6 +310,7 @@
       </div>
 
       <footer class="bag__foot">
+        <p class="bag__reward" id="bagReward" hidden></p>
         <div class="bag__total">
           <span>SUBTOTAL</span>
           <b id="bagTotal">₹0</b>
@@ -376,6 +381,7 @@
                 <label class="field">
                   <span class="field__label">CATEGORY</span>
                   <select class="input" id="afCat">
+                    <option value="combos">Combos</option>
                     <option value="jackets">Jackets</option>
                     <option value="tees">Tees</option>
                     <option value="hoodies">Hoodies</option>
@@ -403,6 +409,7 @@
                   <input class="input" id="afCond" type="text" maxlength="12" placeholder="9/10" required>
                 </label>
               </div>
+              <p class="combo-hint" id="comboHint" hidden>List each piece &amp; size in Fit / Breakdown, e.g. Hoodie (L) + Pant (32) + Shoes (UK 9)</p>
               <label class="field">
                 <span class="field__label">FIT / MEASUREMENTS <i>(OPTIONAL)</i></span>
                 <textarea class="input" id="afFit" rows="3" maxlength="220" placeholder="e.g. Boxy fit. Pit-to-pit 23&quot;, length 28&quot;."></textarea>
@@ -450,6 +457,15 @@
             <div class="stats" id="dataStats"></div>
             <p class="data__note" id="dataNote"></p>
 
+            <div class="dropctl">
+              <label class="field"><span class="field__label">NEXT DROP DATE &amp; TIME</span><input class="input" id="dcWhen" type="datetime-local"></label>
+              <label class="field"><span class="field__label">COUNTDOWN LABEL</span><input class="input" id="dcLabel" maxlength="30"></label>
+              <label class="field"><span class="field__label">DROP NUMBER (RAISING IT GIVES EVERYONE A NEW SPIN)</span><input class="input" id="dcNo" type="number" min="1"></label>
+              <button class="abtn abtn--lg abtn--solid" id="dcSave" type="button"><span class="abtn__label">SAVE DROP</span></button>
+              <button class="abtn abtn--lg" id="dcClear" type="button"><span class="abtn__label">CLEAR COUNTDOWN</span></button>
+              <label class="field"><span class="field__label">WHATSAPP REWARD CODE</span><input class="input" id="dcCode" maxlength="11" placeholder="RW-XXXXXXXX"></label>
+              <button class="abtn abtn--lg" id="dcClaim" type="button"><span class="abtn__label">VERIFY &amp; REDEEM</span></button>
+            </div>
             <div class="data__btns">
               <button class="abtn abtn--lg abtn--solid" id="refreshLive" type="button"><span class="abtn__label">REFRESH LIVE CATALOGUE</span></button>
               <button class="abtn abtn--lg" id="dlJson" type="button"><span class="abtn__label">DOWNLOAD BACKUP (.JSON)</span></button>
@@ -491,6 +507,31 @@
         <a class="abtn abtn--lg pay__receipt" id="payReceipt" target="_blank" rel="noopener noreferrer" hidden><span class="abtn__label">SEND RECEIPT ON WHATSAPP ↗</span></a>
       </div>
     </section>
+  </div>
+
+  <!-- Rewards drawer -->
+  <div class="layer layer--right" id="rewards" aria-hidden="true">
+    <div class="layer__scrim" data-close></div>
+    <aside class="panel panel--right" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+      <header class="panel__head"><h2 class="panel__title" id="rwTitle">REWARDS</h2><button class="x" type="button" data-close aria-label="Close rewards">✕</button></header>
+      <div class="rw">
+        <form id="rwAuth" class="rw__auth" novalidate>
+          <p>Sign in to get 1 spin per drop.</p>
+          <input class="input" id="rwEmail" type="email" autocomplete="email" placeholder="you@email.com">
+          <button class="btn btn--block" type="button" data-rw="link"><span class="btn__label">EMAIL ME A SIGN-IN LINK</span></button>
+          <input class="input" id="rwPass" type="password" autocomplete="current-password" placeholder="Password (optional)">
+          <button class="abtn abtn--lg" type="submit"><span class="abtn__label">SIGN IN</span></button>
+          <button class="abtn abtn--lg" type="button" data-rw="signup"><span class="abtn__label">CREATE ACCOUNT</span></button>
+          <button class="abtn abtn--lg" type="button" data-rw="google" id="rwGoogle" hidden><span class="abtn__label">CONTINUE WITH GOOGLE</span></button>
+        </form>
+        <div id="rwPlay" hidden>
+          <div class="wheel"><i class="wheel__pin"></i><div class="wheel__disc" id="wheel"></div></div>
+          <button class="btn btn--block" id="rwSpin" type="button"><span class="btn__label">SPIN THE WHEEL</span></button>
+          <button class="linkbtn" type="button" data-rw="out">Sign out</button>
+        </div>
+        <p class="rw__msg" id="rwMsg" role="status"></p>
+      </div>
+    </aside>
   </div>
 
   <!-- Toast (polite live region) -->
