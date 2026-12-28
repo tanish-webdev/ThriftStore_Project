@@ -398,19 +398,38 @@
                   <input class="input" id="afPrice" type="number" inputmode="numeric" min="1" step="1" placeholder="2499" required>
                 </label>
               </div>
-              <div class="row2">
-                <label class="field">
+              <div class="row2" id="afSizeRow">
+                <label class="field" id="afSizeField">
                   <span class="field__label">SIZE</span>
                   <input class="input" id="afSize" type="text" list="sizeList" maxlength="10" placeholder="L" required>
                   <datalist id="sizeList"><option value="XS"><option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL"><option value="28"><option value="30"><option value="32"><option value="34"><option value="36"></datalist>
                 </label>
-                <label class="field">
+                <label class="field" id="afCondField">
                   <span class="field__label">CONDITION</span>
                   <input class="input" id="afCond" type="text" maxlength="12" placeholder="9/10" required>
                 </label>
               </div>
-              <p class="combo-hint" id="comboHint" hidden>List each piece &amp; size in Fit / Breakdown, e.g. Hoodie (L) + Pant (32) + Shoes (UK 9)</p>
-              <label class="field">
+              <section class="combo-builder" id="comboBuilder" aria-labelledby="comboBuilderTitle" hidden>
+                <div class="combo-builder__head">
+                  <h3 class="field__label" id="comboBuilderTitle">COMBO PIECES &amp; SIZES</h3>
+                  <button class="combo-builder__add" id="comboAddPiece" type="button">+ ADD PIECE</button>
+                </div>
+                <div class="combo-builder__rows" id="comboPieces">
+                  <div class="combo-piece">
+                    <label class="field"><span class="sr-only">Piece name 1</span><input class="input" data-piece-name type="text" maxlength="36" placeholder="Piece name (e.g. Hoodie)"></label>
+                    <label class="field"><span class="sr-only">Piece size 1</span><input class="input" data-piece-size type="text" maxlength="16" placeholder="Size (e.g. L)"></label>
+                  </div>
+                  <div class="combo-piece">
+                    <label class="field"><span class="sr-only">Piece name 2</span><input class="input" data-piece-name type="text" maxlength="36" placeholder="Piece name (e.g. Cargo Pant)"></label>
+                    <label class="field"><span class="sr-only">Piece size 2</span><input class="input" data-piece-size type="text" maxlength="16" placeholder="Size (e.g. 32)"></label>
+                  </div>
+                  <div class="combo-piece">
+                    <label class="field"><span class="sr-only">Piece name 3</span><input class="input" data-piece-name type="text" maxlength="36" placeholder="Piece name (e.g. Sneakers)"></label>
+                    <label class="field"><span class="sr-only">Piece size 3</span><input class="input" data-piece-size type="text" maxlength="16" placeholder="Size (e.g. UK 9)"></label>
+                  </div>
+                </div>
+              </section>
+              <label class="field" id="afFitField">
                 <span class="field__label">FIT / MEASUREMENTS <i>(OPTIONAL)</i></span>
                 <textarea class="input" id="afFit" rows="3" maxlength="220" placeholder="e.g. Boxy fit. Pit-to-pit 23&quot;, length 28&quot;."></textarea>
               </label>
@@ -516,17 +535,26 @@
       <header class="panel__head"><h2 class="panel__title" id="rwTitle">REWARDS</h2><button class="x" type="button" data-close aria-label="Close rewards">✕</button></header>
       <div class="rw">
         <form id="rwAuth" class="rw__auth" novalidate>
-          <p>Sign in to get 1 spin per drop.</p>
+          <div class="rw__intro"><span class="rw__eyebrow">MEMBER PRIVILEGES</span><h3>One spin. Every drop.</h3><p>Sign in to unlock your reward.</p></div>
+          <button class="rw__google" type="button" data-rw="google" id="rwGoogle" hidden><span class="rw__google-mark" aria-hidden="true">G</span>CONTINUE WITH GOOGLE</button>
+          <div class="rw__auth-tabs" role="tablist" aria-label="Account access">
+            <button class="rw__auth-tab is-active" type="button" role="tab" id="rwSignInTab" aria-selected="true" data-auth-mode="signin">SIGN IN</button>
+            <button class="rw__auth-tab" type="button" role="tab" id="rwCreateTab" aria-selected="false" data-auth-mode="signup">CREATE ACCOUNT</button>
+          </div>
           <input class="input" id="rwEmail" type="email" autocomplete="email" placeholder="you@email.com">
-          <button class="btn btn--block" type="button" data-rw="link"><span class="btn__label">EMAIL ME A SIGN-IN LINK</span></button>
-          <input class="input" id="rwPass" type="password" autocomplete="current-password" placeholder="Password (optional)">
-          <button class="abtn abtn--lg" type="submit"><span class="abtn__label">SIGN IN</span></button>
-          <button class="abtn abtn--lg" type="button" data-rw="signup"><span class="abtn__label">CREATE ACCOUNT</span></button>
-          <button class="abtn abtn--lg" type="button" data-rw="google" id="rwGoogle" hidden><span class="abtn__label">CONTINUE WITH GOOGLE</span></button>
+          <input class="input" id="rwPass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)">
+          <button class="rw__submit" id="rwAuthSubmit" type="submit">SIGN IN</button>
+          <button class="linkbtn" type="button" data-rw="link">EMAIL ME A SIGN-IN LINK</button>
         </form>
         <div id="rwPlay" hidden>
-          <div class="wheel"><i class="wheel__pin"></i><div class="wheel__disc" id="wheel"></div></div>
-          <button class="btn btn--block" id="rwSpin" type="button"><span class="btn__label">SPIN THE WHEEL</span></button>
+          <div class="wheel"><i class="wheel__pin" id="wheelPin" aria-hidden="true"></i><div class="wheel__disc" id="wheel" role="img" aria-label="Five-slice rewards wheel"></div></div>
+          <button class="rw__spin" id="rwSpin" type="button"><span>SPIN THE WHEEL</span></button>
+          <section class="rw__voucher" id="rwVoucher" aria-live="polite" hidden>
+            <span class="rw__eyebrow">YOUR DROP REWARD</span>
+            <h3 id="rwPrize"></h3>
+            <p>Minimum order <strong id="rwMinOrder"></strong></p>
+            <div class="rw__code-row"><code id="rwCode"></code><button type="button" id="rwCopy">COPY CODE</button></div>
+          </section>
           <button class="linkbtn" type="button" data-rw="out">Sign out</button>
         </div>
         <p class="rw__msg" id="rwMsg" role="status"></p>

@@ -893,10 +893,21 @@
     },
 
     /* ---------- render ---------- */
+    comboPieces(fit) {
+      return String(fit || '').split(/\s*[•+]\s*/).map((part) => {
+        const match = part.trim().match(/^(.*?)\s+\((.*?)\)$/);
+        return match ? { name: match[1].trim(), size: match[2].trim() } : null;
+      }).filter((piece) => piece && piece.name && piece.size);
+    },
+
     cardHTML(p) {
       const sold = p.isSoldOut;
       const n = p.images.length;
       const title = U.esc(p.title);
+      const comboPieces = p.category === 'combos' ? this.comboPieces(p.fit) : [];
+      const comboPills = comboPieces.length
+        ? comboPieces.map((piece) => `<span class="combo-pill"><b>${U.esc(piece.name)}</b><i>•</i>${U.esc(piece.size)}</span>`).join('')
+        : '<span class="combo-pill combo-pill--muted">PIECE SIZES ON REQUEST</span>';
       return `
       <article class="card${sold ? ' is-sold' : ''}" data-id="${U.esc(p.id)}" data-cat="${p.category}">
         <button class="card__media" type="button" data-open="${U.esc(p.id)}" aria-label="Quick view: ${title}">
@@ -908,7 +919,7 @@
         </button>
         <div class="card__body">
           <h3 class="card__title"><button class="card__titlebtn" type="button" data-open="${U.esc(p.id)}">${title}</button></h3>
-          ${p.category === 'combos' && p.fit ? `<p class="card__fit">${U.esc(p.fit)}</p>` : ''}
+          ${p.category === 'combos' ? `<div class="combo-pills" aria-label="Combo pieces">${comboPills}</div>` : ''}
           <div class="card__row">
             <span class="card__price">${U.price(p.price)}</span>
             <span class="card__cond">COND ${U.esc(p.condition)}</span>
@@ -1132,12 +1143,20 @@
 
       const imgs = p.images.length ? p.images : [''];            // no photos → branded placeholder slide
       const n = imgs.length;
+      const comboPieces = p.category === 'combos' ? Shop.comboPieces(p.fit) : [];
       this.eyebrow.textContent = `${p.category.toUpperCase()} • ARCHIVE PIECE`;
       this.title.textContent = p.title;
-      this.size.textContent = p.size;
+      this.size.textContent = p.category === 'combos' ? 'MULTI-PIECE SET' : p.size;
       this.cond.textContent = p.condition;
       this.cat.textContent = p.category.charAt(0).toUpperCase() + p.category.slice(1);
-      this.fit.textContent = p.fit || 'Exact measurements on request. Message us on WhatsApp.';
+      if (p.category === 'combos') {
+        const pills = comboPieces.length
+          ? comboPieces.map((piece) => `<span class="combo-pill"><b>${U.esc(piece.name)}</b><i>•</i>${U.esc(piece.size)}</span>`).join('')
+          : '<span class="combo-pill combo-pill--muted">PIECE SIZES ON REQUEST</span>';
+        this.fit.innerHTML = `<span class="combo-pills combo-pills--qv">${pills}</span>`;
+      } else {
+        this.fit.textContent = p.fit || 'Exact measurements on request. Message us on WhatsApp.';
+      }
 
       this.track.innerHTML = imgs.map((src, i) => `
         <div class="gallery__slide" data-i="${i}">
@@ -1452,6 +1471,9 @@
         refreshBtn: q('#refreshLive'), seedBtn: q('#seedCloud'),
       });
       this.f = { title: q('#afTitle'), cat: q('#afCat'), price: q('#afPrice'), size: q('#afSize'), cond: q('#afCond'), fit: q('#afFit'), urls: q('#afUrls') };
+      this.comboRows = q('#comboPieces');
+      this.comboBuilder = q('#comboBuilder');
+      this.comboAdd = q('#comboAddPiece');
 
       this.layer = Layers.create(rootEl, {
         onOpen: () => this.sync(),
@@ -1474,6 +1496,9 @@
       this.cancelBtn.addEventListener('click', () => this.cancelEdit());
 
       this.files.addEventListener('change', () => this.addFiles(this.files.files));
+      this.f.cat.addEventListener('change', () => this.syncCategoryFields());
+      this.comboAdd.addEventListener('click', () => this.addComboPiece());
+      this.form.addEventListener('reset', () => setTimeout(() => { this.resetComboPieces(); this.syncCategoryFields(); }, 0));
       this.prev.addEventListener('click', (e) => {
         const rm = e.target.closest('[data-rm]'), mk = e.target.closest('[data-first]');
         if (rm) URL.revokeObjectURL(this.photos.splice(+rm.dataset.rm, 1)[0].url);
@@ -1488,6 +1513,69 @@
       $('#dlJson').addEventListener('click', () => this.exportJson());
       this.refreshBtn.addEventListener('click', () => this.refreshLive());
       this.seedBtn.addEventListener('click', () => this.seedCloud());
+      this.syncCategoryFields();
+    },
+
+    syncCategoryFields() {
+      const isCombo = this.f.cat.value === 'combos';
+      $('#afSizeRow').classList.toggle('is-combo', isCombo);
+      $('#afSizeField').hidden = isCombo;
+      this.comboBuilder.hidden = !isCombo;
+      $('#afFitField').hidden = isCombo;
+    },
+
+    comboPieceRows() { return [...this.comboRows.querySelectorAll('.combo-piece')]; },
+
+    addComboPiece(piece) {
+      const count = this.comboPieceRows().length;
+      if (count >= 5) return;
+      const row = document.createElement('div');
+      row.className = 'combo-piece';
+      const nameLabel = document.createElement('label');
+      nameLabel.className = 'field';
+      const nameSr = document.createElement('span');
+      nameSr.className = 'sr-only';
+      nameSr.textContent = `Piece name ${count + 1}`;
+      const nameInput = document.createElement('input');
+      nameInput.className = 'input';
+      nameInput.type = 'text';
+      nameInput.maxLength = 36;
+      nameInput.placeholder = 'Piece name (e.g. Hoodie)';
+      nameInput.dataset.pieceName = '';
+      nameInput.value = piece ? piece.name : '';
+      nameLabel.append(nameSr, nameInput);
+      const sizeLabel = document.createElement('label');
+      sizeLabel.className = 'field';
+      const sizeSr = document.createElement('span');
+      sizeSr.className = 'sr-only';
+      sizeSr.textContent = `Piece size ${count + 1}`;
+      const sizeInput = document.createElement('input');
+      sizeInput.className = 'input';
+      sizeInput.type = 'text';
+      sizeInput.maxLength = 16;
+      sizeInput.placeholder = 'Size (e.g. L)';
+      sizeInput.dataset.pieceSize = '';
+      sizeInput.value = piece ? piece.size : '';
+      sizeLabel.append(sizeSr, sizeInput);
+      row.append(nameLabel, sizeLabel);
+      this.comboRows.appendChild(row);
+      this.syncComboAdd();
+    },
+
+    syncComboAdd() { this.comboAdd.disabled = this.comboPieceRows().length >= 5; },
+
+    resetComboPieces() {
+      this.comboRows.innerHTML = '';
+      for (let i = 0; i < 3; i++) this.addComboPiece();
+      this.syncComboAdd();
+    },
+
+    setComboPieces(pieces) {
+      this.comboRows.innerHTML = '';
+      const initial = pieces.slice(0, 5);
+      while (initial.length < 3) initial.push({ name: '', size: '' });
+      initial.forEach((piece) => this.addComboPiece(piece));
+      this.syncComboAdd();
     },
 
     /* ---------- open / sign in / lock ---------- */
@@ -1650,14 +1738,25 @@
       const editingId = this.editingId;
       const title = f.title.value.trim();
       const price = Math.round(Number(f.price.value));
-      const size = f.size.value.trim();
+      const isCombo = f.cat.value === 'combos';
+      const size = isCombo ? 'COMBO' : f.size.value.trim();
       const condition = f.cond.value.trim();
+      const pieces = isCombo ? this.comboPieceRows().map((row) => ({
+        name: row.querySelector('[data-piece-name]').value.trim(),
+        size: row.querySelector('[data-piece-size]').value.trim(),
+      })) : [];
+      const partialPiece = pieces.some((piece) => !!piece.name !== !!piece.size);
+      const comboFit = pieces.filter((piece) => piece.name && piece.size)
+        .map((piece) => `${piece.name} (${piece.size})`).join(' • ');
       const photos = this.photos.slice(0, CONFIG.maxPhotos);
       const urls = this.parseUrls(f.urls.value).slice(0, CONFIG.maxPhotos - photos.length);
 
       if (title.length < 3) return this.say('Add a title.'), f.title.focus();
       if (!(price > 0)) return this.say('Add a price in ₹.'), f.price.focus();
-      if (!size) return this.say('Add a size.'), f.size.focus();
+      if (!isCombo && !size) return this.say('Add a size.'), f.size.focus();
+      if (isCombo && partialPiece) return this.say('Complete both the piece name and size for each filled row.');
+      if (isCombo && !comboFit) return this.say('Add at least one combo piece and size.');
+      if (isCombo && comboFit.length > 220) return this.say('Combo pieces exceed the 220-character fit limit. Shorten a piece name or size.');
       if (!condition) return this.say('Add a condition, e.g. 9/10.'), f.cond.focus();
       if (!photos.length && !urls.length) return this.say('Add at least one photo (upload or paste a URL / path).');
 
@@ -1681,11 +1780,11 @@
         const existing = editingId ? Shop.get(editingId) : null;
         if (editingId && !existing) throw new Error('Item not found. Refresh the inventory and try again.');
         const product = Shop.normalize({
-          id, title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(),
+          id, title, category: f.cat.value, price, size, condition, fit: isCombo ? comboFit : f.fit.value.trim(),
           isSoldOut: existing ? existing.isSoldOut : false, images: [...hosted, ...urls],
         });
         if (editingId) {
-          const patch = { title, category: f.cat.value, price, size, condition, fit: f.fit.value.trim(), images: product.images };
+          const patch = { title, category: f.cat.value, price, size, condition, fit: isCombo ? comboFit : f.fit.value.trim(), images: product.images };
           if (Cloud.enabled) {
             const res = await Cloud.update(editingId, patch);
             if (!res.ok) throw new Error(res.msg);
@@ -1731,11 +1830,12 @@
       this.editingId = p.id;
       this.f.title.value = p.title;
       this.f.cat.value = p.category;
-      $('#comboHint').hidden = p.category !== 'combos';
+      this.syncCategoryFields();
       this.f.price.value = p.price;
-      this.f.size.value = p.size;
+      this.f.size.value = p.category === 'combos' ? '' : p.size;
       this.f.cond.value = p.condition;
-      this.f.fit.value = p.fit;
+      this.f.fit.value = p.category === 'combos' ? '' : p.fit;
+      if (p.category === 'combos') this.setComboPieces(Shop.comboPieces(p.fit));
       this.f.urls.value = p.images.join('\n');
       this.cancelBtn.hidden = false;
       this.setSaving(false);
@@ -1747,6 +1847,7 @@
       if (!this.form) return;
       this.editingId = null;
       this.form.reset();
+      this.resetComboPieces();
       this.files.value = '';
       this.busy.textContent = '';
       this.clearPhotos();
@@ -2144,8 +2245,6 @@
         const res = await Cloud.call((sb) => sb.rpc('claim_reward', { p_code: $('#dcCode').value.trim().toUpperCase() }));
         Toast.show(res.ok ? res.data : res.msg, 6000);
       });
-      $('#afCat').addEventListener('change', (e) => { $('#comboHint').hidden = e.target.value !== 'combos'; });
-      $('#addForm').addEventListener('reset', () => { $('#comboHint').hidden = true; });
       this.apply(Store.read(this.KEY, null));
       if (!Cloud.enabled || !Cloud.sb) return;
       const res = await Cloud.call((sb) => sb.from('store_settings').select('*').eq('id', 1).maybeSingle());
@@ -2191,22 +2290,61 @@
     ORDER: ['off150', 'off300', 'ship', 'gift', 'none'],
     LABEL: { off150: '₹150 OFF', off300: '₹300 OFF', ship: 'FREE SHIPPING', gift: 'FREE MYSTERY TEE / CAP', none: 'BETTER LUCK NEXT DROP' },
     SHORT: ['₹150 OFF', '₹300 OFF', 'FREE SHIP', 'FREE TEE/CAP', 'NEXT DROP'],
-    sb: null, user: null, reward: null, turns: 0, busy: false,
+    sb: null, user: null, reward: null, turns: 0, busy: false, authMode: 'signin',
 
     init() {
       this.layer = Layers.create($('#rewards'), { onOpen: () => this.load() });
       $('#rwBtn').addEventListener('click', () => this.layer.open($('#rwBtn')));
-      $('#wheel').innerHTML = this.SHORT.map((t, i) => `<span style="transform:rotate(${i * 72 + 36}deg)">${t}</span>`).join('');
+      $('#wheel').innerHTML = this.wheelSVG();
       $('#rwGoogle').hidden = !CONFIG.googleLogin;
-      $('#rwAuth').addEventListener('submit', (e) => { e.preventDefault(); this.auth('password'); });
-      $('#rewards').addEventListener('click', (e) => { const b = e.target.closest('[data-rw]'); if (b) this.auth(b.dataset.rw); });
+      $('#rwAuth').addEventListener('submit', (e) => { e.preventDefault(); this.auth(this.authMode === 'signup' ? 'signup' : 'password'); });
+      $('#rewards').addEventListener('click', (e) => {
+        const mode = e.target.closest('[data-auth-mode]');
+        if (mode) { this.setAuthMode(mode.dataset.authMode); return; }
+        const b = e.target.closest('[data-rw]');
+        if (b) this.auth(b.dataset.rw);
+      });
       $('#rwSpin').addEventListener('click', () => this.spin());
+      $('#rwCopy').addEventListener('click', async () => {
+        const code = $('#rwCode').textContent;
+        const copied = await U.copy(code);
+        this.say(copied ? 'Reward code copied.' : 'Could not copy the code. Select and copy it manually.');
+      });
       document.addEventListener('cart:change', () => this.render());
       if (!Cloud.enabled || !Cloud.sb) return this.say('Rewards open when the live store is connected.');
       this.sb = window.supabase.createClient(CONFIG.supabaseUrl.trim().replace(/\/+$/, ''), CONFIG.supabaseAnonKey.trim(), {
         auth: { storageKey: 'thriftuncle.member.v1', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
       });
       this.sb.auth.onAuthStateChange((_e, session) => { this.user = session ? session.user : null; setTimeout(() => this.load(), 0); });
+    },
+    wheelSVG() {
+      const point = (angle, radius) => {
+        const radians = angle * Math.PI / 180;
+        return `${(100 + Math.sin(radians) * radius).toFixed(2)} ${(100 - Math.cos(radians) * radius).toFixed(2)}`;
+      };
+      const slices = this.SHORT.map((label, i) => {
+        const start = point(i * 72, 91), end = point((i + 1) * 72, 91);
+        const center = 36 + i * 72;
+        return `<path d="M 100 100 L ${start} A 91 91 0 0 1 ${end} Z" fill="${i % 2 ? '#1c1c22' : '#0d0d11'}" stroke="rgba(226,226,232,.22)" stroke-width="1"/>` +
+          `<g transform="rotate(${center} 100 100)"><text class="wheel__slice-label"${center > 90 && center < 270 ? ' transform="rotate(180 100 42)"' : ''} x="100" y="42">${U.esc(label)}</text></g>`;
+      }).join('');
+      const studs = Array.from({ length: 40 }, (_, i) => {
+        const angle = i * 9 * Math.PI / 180;
+        const x = (100 + Math.sin(angle) * 96).toFixed(2);
+        const y = (100 - Math.cos(angle) * 96).toFixed(2);
+        return `<circle cx="${x}" cy="${y}" r="${i % 4 === 0 ? 1.15 : .55}" class="wheel__stud"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><linearGradient id="wheelChrome" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f8fb"/><stop offset=".32" stop-color="#777783"/><stop offset=".58" stop-color="#e4e4ea"/><stop offset="1" stop-color="#5a5a64"/></linearGradient></defs>${slices}<circle class="wheel__rim" cx="100" cy="100" r="92"/><g>${studs}</g><circle class="wheel__hub" cx="100" cy="100" r="19"/><text class="wheel__hub-label" x="100" y="104">TU</text></svg>`;
+    },
+    setAuthMode(mode) {
+      this.authMode = mode === 'signup' ? 'signup' : 'signin';
+      const signup = this.authMode === 'signup';
+      $('#rwSignInTab').classList.toggle('is-active', !signup);
+      $('#rwCreateTab').classList.toggle('is-active', signup);
+      $('#rwSignInTab').setAttribute('aria-selected', String(!signup));
+      $('#rwCreateTab').setAttribute('aria-selected', String(signup));
+      $('#rwAuthSubmit').textContent = signup ? 'CREATE ACCOUNT' : 'SIGN IN';
+      $('#rwPass').autocomplete = signup ? 'new-password' : 'current-password';
     },
     say(t) { $('#rwMsg').textContent = t; },
     async auth(mode) {
@@ -2237,6 +2375,14 @@
       $('#rwPlay').hidden = !this.user;
       const r = this.reward;
       $('#rwSpin').disabled = !!r || this.busy;
+      const voucher = !!(r && r.prize !== 'none');
+      $('#rwVoucher').hidden = !voucher;
+      if (voucher) {
+        $('#rwPrize').textContent = this.LABEL[r.prize] || 'YOUR REWARD';
+        $('#rwMinOrder').textContent = U.price(r.min_order);
+        $('#rwCode').textContent = r.code || '';
+        $('#rwCopy').disabled = !r.code;
+      }
       if (!this.user || this.busy) return;
       this.say(!r ? 'You have 1 spin for this drop.'
         : r.prize === 'none' ? 'Better luck next drop.'
@@ -2249,7 +2395,13 @@
       const { data, error } = await this.sb.rpc('spin_wheel');
       if (error) { this.busy = false; $('#rwSpin').disabled = false; return this.say(error.message); }
       this.turns += 5;
-      $('#wheel').style.transform = `rotate(${this.turns * 360 + 324 - this.ORDER.indexOf(data.prize) * 72}deg)`;
+      const prizeIndex = data ? this.ORDER.indexOf(data.prize) : -1;
+      if (prizeIndex < 0) {
+        this.busy = false;
+        $('#rwSpin').disabled = false;
+        return this.say('The server returned an unknown reward. Please refresh and try again.');
+      }
+      $('#wheel').style.transform = `rotate(${this.turns * 360 + 324 - prizeIndex * 72}deg)`;
       setTimeout(() => { this.busy = false; this.load(); }, CONFIG.reducedMotion ? 0 : 4300);
     },
     /** The reward that applies to the current bag, if any. check_order() re-validates it. */
